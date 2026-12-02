@@ -1,0 +1,44 @@
+{% extends 'samples/base.html' %}
+{% block title %}入库登记 - 实验室样品管理系统{% endblock %}
+{% block content %}
+<div class="card p-4 mx-auto" style="max-width: 640px;">
+    <h4 class="mb-1">入库登记</h4>
+    <p class="text-muted small">扫描 / 输入 SN 将样品登记为在库；样品需已存在（不存在请先「新增样品」）。支持连续扫描。</p>
+
+    {% if result %}
+    <div class="alert alert-success d-flex align-items-center">
+        <div>
+            <strong>{{ result.sn }}</strong> 已入库
+            <div class="small">
+                项目：{{ result.sample.project.name }} · 阶段：{{ result.sample.stage }}
+                · Location：{{ result.sample.location }} · 状态：在库
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <form method="post" autocomplete="off" novalidate>
+        {% csrf_token %}
+        <div class="mb-3">
+            <label class="form-label">{{ form.sn.label }}</label>
+            {{ form.sn }}
+        </div>
+        <div class="mb-3">
+            <label class="form-label">{{ form.location.label }}</label>
+            {{ form.location }}
+            <div class="form-text">留空则沿用样品现有位置。</div>
+        </div>
+        <button type="submit" class="btn btn-success">入库</button>
+        <a href="{% url 'samples:sample_list' %}" class="btn btn-outline-secondary">返回台账</a>
+    </form>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+    // 扫描完成（回车）后自动提交，方便连续扫码
+    document.addEventListener('DOMContentLoaded', function () {
+        var sn = document.getElementById('id_sn');
+        if (sn) { sn.focus(); }
+    });
+</script>
+{% endblock %}

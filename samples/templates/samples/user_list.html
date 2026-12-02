@@ -1,0 +1,42 @@
+{% extends 'samples/base.html' %}
+{% block title %}账号管理 - 实验室样品管理系统{% endblock %}
+{% block content %}
+<div class="card p-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4 class="mb-0">账号管理（管理员）</h4>
+        <a href="{% url 'samples:user_create' %}" class="btn btn-primary btn-sm">＋ 新增账号</a>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead class="table-light">
+                <tr><th>账号</th><th>姓名</th><th>角色</th><th>状态</th><th>最后登录</th><th>操作</th></tr>
+            </thead>
+            <tbody>
+                {% for u in users %}
+                <tr>
+                    <td><strong>{{ u.username }}</strong></td>
+                    <td>{{ u.display_name|default:"-" }}</td>
+                    <td><span class="badge {% if u.role == 'admin' %}bg-warning text-dark{% else %}bg-secondary{% endif %}">{{ u.get_role_display }}</span></td>
+                    <td>{% if u.is_active %}<span class="badge bg-success">启用</span>{% else %}<span class="badge bg-secondary">停用</span>{% endif %}</td>
+                    <td>{{ u.last_login|date:"Y-m-d H:i"|default:"从未" }}</td>
+                    <td class="text-nowrap">
+                        {% if not u.is_superuser %}
+                        <a href="{% url 'samples:user_update' u.pk %}" class="btn btn-outline-primary btn-sm">编辑</a>
+                        <form method="post" action="{% url 'samples:user_delete' u.pk %}" class="d-inline"
+                              onsubmit="return confirm('确定删除账号 {{ u.username }} 吗？');">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-outline-danger btn-sm">删除</button>
+                        </form>
+                        {% else %}
+                        <span class="text-muted small">超级管理员</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="6" class="text-center text-muted py-4">暂无账号。</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends 'samples/base.html' %}
+{% block title %}Excel 导入 - 实验室样品管理系统{% endblock %}
+{% block content %}
+<div class="card p-4 mx-auto" style="max-width: 700px;">
+    <h4 class="mb-3">从 Excel 导入样品</h4>
+    <p class="text-muted small">
+        支持表头：<code>Project | Stage | SKU | CFG | DUT | SN | Location | Source | Operator | Date | Remark</code><br>
+        以 <strong>SN</strong> 为主键：勾选「自动更新」时，已存在的 SN 会更新该行记录，否则跳过。
+    </p>
+    {% if stats %}
+    <div class="alert alert-success">
+        本次导入：新增 {{ stats.created }}，更新 {{ stats.updated }}，跳过 {{ stats.skipped }}，失败 {{ stats.errors }}。
+    </div>
+    {% endif %}
+    <form method="post" enctype="multipart/form-data" novalidate>
+        {% csrf_token %}
+        <div class="mb-3">
+            <label class="form-label" for="{{ form.file.id_for_label }}">{{ form.file.label }}</label>
+            {{ form.file }}
+            {% if form.file.errors %}<div class="text-danger small">{{ form.file.errors.0 }}</div>{% endif %}
+        </div>
+        <div class="form-check mb-3">
+            {{ form.upsert }}
+            <label class="form-check-label" for="{{ form.upsert.id_for_label }}">{{ form.upsert.label }}</label>
+        </div>
+        <button type="submit" class="btn btn-primary">开始导入</button>
+        <a href="{% url 'samples:sample_list' %}" class="btn btn-outline-secondary">返回</a>
+    </form>
+</div>
+{% endblock %}

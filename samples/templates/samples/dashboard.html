@@ -1,0 +1,108 @@
+{% extends 'samples/base.html' %}
+{% block title %}看板 - 实验室样品管理系统{% endblock %}
+{% block content %}
+<!-- 统计卡片 -->
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card stat-card p-3 text-center">
+            <div class="stat-num text-primary">{{ total }}</div>
+            <div class="stat-label">样品总数</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card stat-card p-3 text-center">
+            <div class="stat-num text-success">{{ in_count }}</div>
+            <div class="stat-label">在库样品（入库）</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card stat-card p-3 text-center">
+            <div class="stat-num text-danger">{{ out_count }}</div>
+            <div class="stat-label">出库样品</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <!-- 按阶段分布 -->
+    <div class="col-md-4">
+        <div class="card p-3 h-100">
+            <h6 class="mb-3">按阶段分布</h6>
+            {% for item in stage_counts %}
+            <div class="mb-2">
+                <div class="d-flex justify-content-between small">
+                    <span>{{ item.label }}</span><span class="badge bg-secondary">{{ item.count }}</span>
+                </div>
+                <div class="progress" style="height: 8px;">
+                    <div class="progress-bar" style="width: {% widthratio item.count total 100 %}%"></div>
+                </div>
+            </div>
+            {% empty %}
+            <p class="text-muted small">暂无数据</p>
+            {% endfor %}
+        </div>
+    </div>
+    <!-- 按项目分布 -->
+    <div class="col-md-4">
+        <div class="card p-3 h-100">
+            <h6 class="mb-3">按项目分布</h6>
+            {% for item in project_counts %}
+            <div class="mb-2">
+                <div class="d-flex justify-content-between small">
+                    <span>{{ item.project__name }}</span><span class="badge bg-secondary">{{ item.count }}</span>
+                </div>
+                <div class="progress" style="height: 8px;">
+                    <div class="progress-bar bg-success" style="width: {% widthratio item.count total 100 %}%"></div>
+                </div>
+            </div>
+            {% empty %}
+            <p class="text-muted small">暂无数据</p>
+            {% endfor %}
+        </div>
+    </div>
+    <!-- 按位置分布 -->
+    <div class="col-md-4">
+        <div class="card p-3 h-100">
+            <h6 class="mb-3">按存放位置分布</h6>
+            {% for item in location_counts %}
+            <div class="mb-2">
+                <div class="d-flex justify-content-between small">
+                    <span>{{ item.location|default:"未填写" }}</span><span class="badge bg-secondary">{{ item.count }}</span>
+                </div>
+                <div class="progress" style="height: 8px;">
+                    <div class="progress-bar bg-info" style="width: {% widthratio item.count total 100 %}%"></div>
+                </div>
+            </div>
+            {% empty %}
+            <p class="text-muted small">暂无数据</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<!-- 最近记录 -->
+<div class="card p-3">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+        <h6 class="mb-0">最近录入的样品</h6>
+        <a href="{% url 'samples:sample_list' %}" class="small">查看全部 →</a>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-sm">
+            <thead class="table-light"><tr><th>SN</th><th>项目</th><th>阶段</th><th>SKU</th><th>位置</th><th>状态</th><th>操作员</th><th>日期</th></tr></thead>
+            <tbody>
+                {% for s in recent %}
+                <tr>
+                    <td>{{ s.sn }}</td><td>{{ s.project.name }}</td><td>{{ s.stage }}</td>
+                    <td>{{ s.sku }}</td><td>{{ s.location }}</td>
+                    <td><span class="badge {% if s.status == 'in_stock' %}bg-success{% else %}bg-danger{% endif %}">{{ s.status_label }}</span></td>
+                    <td>{{ s.operator }}</td><td>{{ s.date|date:"Y-m-d" }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="8" class="text-center text-muted py-3">暂无数据，<a href="{% url 'samples:excel_import' %}">从 Excel 导入</a> 或 <a href="{% url 'samples:sample_create' %}">手动新增</a>。</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+

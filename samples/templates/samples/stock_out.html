@@ -1,0 +1,73 @@
+{% extends 'samples/base.html' %}
+{% block title %}出库登记 - 实验室样品管理系统{% endblock %}
+{% block content %}
+<div class="card p-4 mx-auto" style="max-width: 720px;">
+    <h4 class="mb-1">出库登记</h4>
+    <p class="text-muted small">扫描 SN 后回车，自动弹出该样品的全部信息，选择出库后的 Location 位置并确认即可完成出库并更新数据库。</p>
+
+    <form method="get" class="mb-3" autocomplete="off">
+        <label class="form-label">{{ form.sn.label }}</label>
+        <div class="input-group">
+            {{ form.sn }}
+            <button class="btn btn-primary" type="submit">查询 / 出库</button>
+        </div>
+    </form>
+
+    {% if matched %}
+    <!-- 样品信息弹窗 -->
+    <div class="modal fade" id="stockOutModal" tabindex="-1" data-bs-backdrop="static">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <form method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="sample_id" value="{{ matched.pk }}">
+                    <div class="modal-header">
+                        <h5 class="modal-title">样品信息 —— SN：{{ matched.sn }}</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <table class="table table-sm table-bordered small">
+                            <tr><th class="w-35">项目</th><td>{{ matched.project.name }}</td></tr>
+                            <tr><th>阶段</th><td>{{ matched.stage_label }}</td></tr>
+                            <tr><th>SKU</th><td>{{ matched.sku }}</td></tr>
+                            <tr><th>CFG</th><td>{{ matched.cfg }}</td></tr>
+                            <tr><th>DUT</th><td>{{ matched.dut }}</td></tr>
+                            <tr><th>SN</th><td>{{ matched.sn }}</td></tr>
+                            <tr><th>当前 Location</th><td>{{ matched.location|default:"未填写" }}</td></tr>
+                            <tr><th>来源</th><td>{{ matched.source|default:"-" }}</td></tr>
+                            <tr><th>操作员</th><td>{{ matched.operator|default:"-" }}</td></tr>
+                            <tr><th>日期</th><td>{{ matched.date|date:"Y-m-d"|default:"-" }}</td></tr>
+                            <tr><th>当前状态</th><td>{{ matched.status_label }}</td></tr>
+                            <tr><th>备注</th><td>{{ matched.remark|default:"-" }}</td></tr>
+                        </table>
+                        <div class="mb-2">
+                            <label class="form-label fw-bold">出库后 Location（必选）</label>
+                            <select name="location" class="form-select" required>
+                                <option value="">—— 请选择位置 ——</option>
+                                {% for loc in locations %}
+                                <option value="{{ loc }}" {% if loc == matched.location %}selected{% endif %}>{{ loc }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">取消</button>
+                        <button type="submit" class="btn btn-warning">确认出库</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        var sn = document.getElementById('id_sn');
+        if (sn) { sn.focus(); }
+        var modal = document.getElementById('stockOutModal');
+        if (modal) { new bootstrap.Modal(modal).show(); }
+    });
+</script>
+{% endblock %}
