@@ -133,8 +133,8 @@ class SampleForm(forms.ModelForm):
     #创建项目时，把当前项目名称填进去
     def __init__(self, *args,**kwargs):
         super().__init__(*args,**kwargs)
-        if self.instance and self.instance and self.instance.project_id:
-            self.fields['project_name'].initial = self.instance.project.name
+        if self.instance and self.instance.pk and self.instance.project_id:
+            self.fields['project'].initial = self.instance.project.name
 
     def clean_project_name(self):
         name = (self.cleaned_data.get('project_name') or '').strip()
@@ -145,7 +145,7 @@ class SampleForm(forms.ModelForm):
     #查找项目名称，不存在就创建，避免重复
     def save(self, commit=True):
         sample = super().save(commit=False)
-        project, _ = Project.objects.get_or_create(name=self.cleaned_date['project_name'])
+        project, _ = Project.objects.get_or_create(name=self.cleaned_date['project'])
         sample.project = project
         if commit:
             sample.save()
