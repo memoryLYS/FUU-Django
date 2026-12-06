@@ -53,6 +53,7 @@ class Project(models.Model):
 class Sample(models.Model):
     """实验室样品（对应 Excel 一行记录）"""
 
+
     STAGE_CHOICES = [
         ('DVT', 'DVT（设计验证）'),
         ('EVT', 'EVT（工程验证）'),

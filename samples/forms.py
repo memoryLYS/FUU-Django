@@ -109,24 +109,48 @@ class SampleForm(forms.ModelForm):
         widget=forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}),
         help_text='留空则默认当天',
     )
-
+    project_name = forms.CharField(
+        label = "项目", max_length = 100,
+        widget = forms.TextInput(attrs={'class':'form-control', 'placeholder':'如：Aperol'}),
+    )
     class Meta:
         model = Sample
         fields = ['project', 'stage', 'sku', 'cfg', 'dut', 'sn',
                   'location', 'source', 'operator', 'date', 'remark', 'status']
         widgets = {
-            'project': forms.Select(attrs={'class': 'form-control'}),
             'stage': forms.Select(attrs={'class': 'form-control'}),
-            'sku': forms.TextInput(attrs={'class': 'form-control', 'placeholder': '如：ABC'}),
+            'sku': forms.TextInput(attrs={'class': 'form-control', 'placeholder': '如：AVM'}),
             'cfg': forms.TextInput(attrs={'class': 'form-control', 'placeholder': '如：G2'}),
             'dut': forms.TextInput(attrs={'class': 'form-control', 'placeholder': '如：A-1'}),
-            'sn': forms.TextInput(attrs={'class': 'form-control', 'placeholder': '样品序列号（唯一）'}),
-            'location': forms.TextInput(attrs={'class': 'form-control', 'placeholder': '如：实验室-1'}),
-            'source': forms.TextInput(attrs={'class': 'form-control', 'placeholder': '如：北京'}),
-            'operator': forms.TextInput(attrs={'class': 'form-control', 'placeholder': '操作员姓名'}),
+            'sn': forms.TextInput(attrs={'class': 'form-control', }),
+            'location': forms.TextInput(attrs={'class': 'form-control',}),
+            'source': forms.TextInput(attrs={'class': 'form-control', }),
+            'operator': forms.TextInput(attrs={'class': 'form-control', }),
             'remark': forms.Textarea(attrs={'class': 'form-control', 'rows': 3}),
             'status': forms.Select(attrs={'class': 'form-select'}),
         }
+
+    #创建项目时，把当前项目名称填进去
+    def __init__(self, *args,**kwargs):
+        super().__init__(*args,**kwargs)
+        if self.instance and self.instance and self.instance.project_id:
+            self.fields['project_name'].initial = self.instance.project.name
+
+    def clean_project_name(self):
+        name = (self.cleaned_data.get('project_name') or '').strip()
+        if not name:
+            raise forms.ValidationError('项目不能为空')
+        return name
+
+    #查找项目名称，不存在就创建，避免重复
+    def save(self, commit=True):
+        sample = super().save(commit=False)
+        project, _ = Project.objects.get_or_create(name=self.cleaned_date['project_name'])
+        sample.project = project
+        if commit:
+            sample.save()
+            self.save_m2m()
+        return sample
 
     def clean_date(self):
         date = self.cleaned_data.get('date')
@@ -144,35 +168,35 @@ class SampleForm(forms.ModelForm):
         return sn
 
 
-# ============ 查询：带色列精确 + 无色列模糊 ============
+# ============ 查询精确 + 模糊 ============
 class SampleQueryForm(forms.Form):
     # 带填充色列 —— 精确匹配
     project = forms.ModelChoiceField(
-        label='项目（精确）', required=False, queryset=Project.objects.none(),
+        label='项目', required=False, queryset=Project.objects.none(),
         widget=forms.Select(attrs={'class': 'form-select form-select-sm'}),
     )
     stage = forms.ChoiceField(
-        label='阶段（精确）', required=False, choices=[('', '全部')] + Sample.STAGE_CHOICES,
+        label='阶段', required=False, choices=[('', '全部')] + Sample.STAGE_CHOICES,
         widget=forms.Select(attrs={'class': 'form-select form-select-sm'}),
     )
-    sku = forms.CharField(label='SKU（精确）', required=False,
+    sku = forms.CharField(label='SKU', required=False,
                           widget=forms.TextInput(attrs={'class': 'form-control form-control-sm'}))
-    sn = forms.CharField(label='SN（精确）', required=False,
+    sn = forms.CharField(label='SN', required=False,
                          widget=forms.TextInput(attrs={'class': 'form-control form-control-sm'}))
-    location = forms.CharField(label='Location（精确）', required=False,
+    location = forms.CharField(label='Location', required=False,
                                widget=forms.TextInput(attrs={'class': 'form-control form-control-sm'}))
-    operator = forms.CharField(label='Operator（精确）', required=False,
+    operator = forms.CharField(label='Operator', required=False,
                                widget=forms.TextInput(attrs={'class': 'form-control form-control-sm'}))
-    date = forms.DateField(label='Date（精确）', required=False,
+    date = forms.DateField(label='Date', required=False,
                            widget=forms.DateInput(attrs={'class': 'form-control form-control-sm', 'type': 'date'}))
     # 无填充色列 —— 模糊匹配
-    cfg = forms.CharField(label='CFG（模糊）', required=False,
+    cfg = forms.CharField(label='CFG', required=False,
                           widget=forms.TextInput(attrs={'class': 'form-control form-control-sm'}))
-    dut = forms.CharField(label='DUT（模糊）', required=False,
+    dut = forms.CharField(label='DUT', required=False,
                           widget=forms.TextInput(attrs={'class': 'form-control form-control-sm'}))
-    source = forms.CharField(label='Source（模糊）', required=False,
+    source = forms.CharField(label='Source', required=False,
                              widget=forms.TextInput(attrs={'class': 'form-control form-control-sm'}))
-    remark = forms.CharField(label='Remark（模糊）', required=False,
+    remark = forms.CharField(label='Remark', required=False,
                              widget=forms.TextInput(attrs={'class': 'form-control form-control-sm'}))
     status = forms.ChoiceField(
         label='库存状态', required=False, choices=[('', '全部')] + Sample.STATUS_CHOICES,
