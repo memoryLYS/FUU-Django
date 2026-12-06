@@ -127,8 +127,3 @@ lab_sample_system/
 └── static/
 ```
 
-## 安全提示（上线前必改）
-
-- `config/settings.py` 中 `SECRET_KEY` 为演示值，生产环境必须替换。
-- `DEBUG` 部署时应改为 `False`，并收紧 `ALLOWED_HOSTS`。
-- 本系统已内置账号/角色鉴权；如需更细粒度，可基于 `request.user.role` 扩展。
