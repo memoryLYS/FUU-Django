@@ -5,8 +5,6 @@ Excel 台账字段，兼容 Python 3.7 / Django 3.2.18。MySQL 8.0
 """
 import os
 
-# STATIC_ROOT = os.path.join(BASE_DIR, "staticfiles")
-
 # Build paths inside the project like this: os.path.join(BASE_DIR, ...)
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -107,19 +105,19 @@ USE_I18N = True
 USE_L10N = True
 USE_TZ = True
 
-# Static files (CSS, JavaScript, Images)
+# Static files
 STATIC_URL = '/static/'
 STATICFILES_DIRS = [
     os.path.join(BASE_DIR, 'static'),
 ]
-STATIC_ROOT = BASE_DIR / "staticfiles" #nginx的目录
 
-# 上传文件保存路径（Excel 导入临时文件）
+STATIC_ROOT = os.path.join(BASE_DIR, "staticfiles")
+# 上传文件保存路径
 MEDIA_URL = '/media/'
 MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 
 # 每条样本最多允许的上传文件大小（单位：字节，默认 10MB）
 DATA_UPLOAD_MAX_MEMORY_SIZE = 10 * 1024 * 1024
 
-# 默认主键类型（Django 3.2 默认即 AutoField）
+# 默认主键类型
 DEFAULT_AUTO_FIELD = 'django.db.models.AutoField'
