@@ -1,15 +1,15 @@
 """数据模型 —— 字段对应 Excel 台账列 + 系统管理字段。
 
 Excel 列: Project | Stage | SKU | CFG | DUT | SN | Location | Source | Operator | Date | Remark
-带填充色列（精确查询）: Project, Stage, SKU, SN, Location, Operator, Date
-无填充色列（模糊查询）: CFG, DUT, Source, Remark
+精确查询: Project, Stage, SKU, SN, Location, Operator, Date
+模糊查询: CFG, DUT, Source, Remark
 """
 from django.contrib.auth.models import AbstractUser
 from django.db import models
 
 
 class User(AbstractUser):
-    """自定义用户：区分 管理员 / 个人 两种角色。"""
+    """自定义用户：区分 管理员 / 个人"""
 
     ROLE_ADMIN = 'admin'   # 管理员：可管理用户 + 全部样品功能
     ROLE_USER = 'user'     # 个人：仅样品操作与管理
@@ -20,7 +20,7 @@ class User(AbstractUser):
 
     role = models.CharField('角色', max_length=10, choices=ROLE_CHOICES,
                             default=ROLE_USER)
-    # 个人账号显示名（操作员名，对应 Operator）
+    # 个人账号显示名
     display_name = models.CharField('姓名', max_length=50, blank=True, default='')
 
     class Meta(AbstractUser.Meta):
@@ -36,7 +36,7 @@ class User(AbstractUser):
 
 
 class Project(models.Model):
-    """项目（对应 Excel Project 列，精确查询字段）"""
+    """项目（对应 Excel Project 列，精确查询）"""
     name = models.CharField('项目名称', max_length=100, unique=True)
     description = models.CharField('项目描述', max_length=255, blank=True, default='')
     created_at = models.DateTimeField('创建时间', auto_now_add=True)
@@ -52,7 +52,6 @@ class Project(models.Model):
 
 class Sample(models.Model):
     """实验室样品（对应 Excel 一行记录）"""
-
 
     STAGE_CHOICES = [
         ('DVT', 'DVT（设计验证）'),
@@ -73,7 +72,7 @@ class Sample(models.Model):
         (STATUS_OUT, '出库'),
     ]
 
-    # ---------- 业务字段（对应 Excel 列） ----------
+    # ---------- 业务字段 ----------
     project = models.ForeignKey(
         Project, verbose_name='项目', on_delete=models.PROTECT,
         related_name='samples',

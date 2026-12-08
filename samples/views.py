@@ -77,7 +77,7 @@ def dashboard(request):
     return render(request, 'samples/dashboard.html', context)
 
 
-# ============ 查询列表（带色列精确 + 无色列模糊） ============
+# ============ 查询列表（精确 + 模糊） ============
 @login_required
 def sample_list(request):
     qs = Sample.objects.select_related('project').all()
@@ -85,7 +85,7 @@ def sample_list(request):
     form = SampleQueryForm(request.GET)
     if form.is_valid():
         data = form.cleaned_data
-        # —— 带填充色列：精确匹配 ——
+        # —— 精确匹配 ——
         if data.get('project'):
             qs = qs.filter(project=data['project'])
         if data.get('stage'):
@@ -100,7 +100,7 @@ def sample_list(request):
             qs = qs.filter(operator=data['operator'].strip())
         if data.get('date'):
             qs = qs.filter(date=data['date'])
-        # —— 无填充色列：模糊匹配 ——
+        # —— 模糊匹配 ——
         if data.get('cfg'):
             qs = qs.filter(cfg__icontains=data['cfg'].strip())
         if data.get('dut'):

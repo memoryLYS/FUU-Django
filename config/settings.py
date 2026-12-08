@@ -1,20 +1,18 @@
 """
-Django settings for 实验室样品管理系统 (Lab Sample Management System).
-
 Excel 台账字段，兼容 Python 3.7 / Django 3.2.18。MySQL 8.0
 """
 import os
+from dotenv import load_dotenv
 
-# Build paths inside the project like this: os.path.join(BASE_DIR, ...)
+load_dotenv()
+
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-lab-sample-0000-change-me-in-production'
+SECRET_KEY = os.getenv('SECRET_KEY')
 
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = False
+DEBUG = os.getenv('DEBUG', 'False') == 'True'
 
-ALLOWED_HOSTS = ['120.77.139.200']
+ALLOWED_HOSTS = os.getenv('ALLOWED_HOSTS', '').split(',')
 
 # Application definition
 INSTALLED_APPS = [
@@ -63,15 +61,15 @@ if DB_ENGINE == 'mysql':
     DATABASES = {
         'default': {
             'ENGINE': 'django.db.backends.mysql',
-            'NAME': 'rel',
-            'USER': 'root',
-            'PASSWORD': '228228LYSlys-+.',
-            'HOST':  'localhost',
-            'PORT': '3306',
-            # 'OPTIONS': {
-            #     'charset': 'utf8mb4',
-            #     'init_command': "SET sql_mode='STRICT_TRANS_TABLES'",
-            # },
+            'NAME': os.getenv('DB_NAME'),
+            'USER': os.getenv('DB_USER'),
+            'PASSWORD': os.getenv('DB_PASSWORD'),
+            'HOST':  os.getenv('DB_HOST'),
+            'PORT': os.getenv('DB_PORT', '3306'),
+            'OPTIONS': {
+                'charset': 'utf8mb4',
+                'init_command': "SET sql_mode='STRICT_TRANS_TABLES'",
+            },
         }
     }
 else:
