@@ -82,7 +82,7 @@ else:
         }
     }
 
-# 使用自定义模型（含角色字段）
+# 自定义角色
 AUTH_USER_MODEL = 'samples.User'
 
 # 登录
@@ -91,10 +91,6 @@ LOGIN_REDIRECT_URL = 'samples:dashboard'
 
 # Password validation
 AUTH_PASSWORD_VALIDATORS = [
-    # {'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator'},
-    # {'NAME': 'django.contrib.auth.password_validation.MinimumLengthValidator'},
-    # {'NAME': 'django.contrib.auth.password_validation.CommonPasswordValidator'},
-    # {'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator'},
     {"NAME":"config.validators.ComplexityValidator","OPTIONS":{"min_length":8},}
 ]
 

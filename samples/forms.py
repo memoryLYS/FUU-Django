@@ -173,7 +173,8 @@ class SampleQueryForm(forms.Form):
     # 带填充色列 —— 精确匹配
     project = forms.ModelChoiceField(
         label='项目', required=False, queryset=Project.objects.none(),
-        widget=forms.Select(attrs={'class': 'form-select form-select-sm'}),
+        widget=forms.TextInput(attrs={'class': 'form-select form-select-sm'}),
+
     )
     stage = forms.ChoiceField(
         label='阶段', required=False, choices=[('', '全部')] + Sample.STAGE_CHOICES,
