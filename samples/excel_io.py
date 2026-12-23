@@ -7,8 +7,8 @@ import datetime
 
 from django.utils import timezone
 
-from .models import Project, Sample
-
+from .models import Location, Project, Sample
+from django.utils.translation import gettext_lazy as _
 # 表头 -> 模型字段映射（兼容大小写/空格差异）
 HEADER_MAP = {
     'project': 'project',
@@ -132,7 +132,7 @@ def get_or_create_project(name):
     """按项目名获取或创建项目，返回 Project 实例。"""
     name = (name or '').strip()
     if not name:
-        name = '未命名项目'
+        name = _('未命名项目')
     project, _ = Project.objects.get_or_create(name=name)
     return project
 
@@ -152,7 +152,11 @@ def import_records(records, upsert=True):
         stage = rec.get('stage') or ''
         if stage not in VALID_STAGES:
             stage = Sample.STAGE_OTHER
-        project = get_or_create_project(rec.get('project'))
+        project = Project.objects.filter(name=(rec.get('project') or '').strip()).first()
+        location = (rec.get('location') or '').strip()
+        if project is None or (location and not Location.objects.filter(name=location).exists()):
+            stats['errors'] += 1
+            continue
 
         defaults = {
             'project': project,
@@ -160,7 +164,7 @@ def import_records(records, upsert=True):
             'sku': rec.get('sku', ''),
             'cfg': rec.get('cfg', ''),
             'dut': rec.get('dut', ''),
-            'location': rec.get('location', ''),
+            'location': location,
             'source': rec.get('source', ''),
             'operator': rec.get('operator', ''),
             'date': rec.get('date') or timezone.localdate(),

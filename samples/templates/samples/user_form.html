@@ -1,5 +1,6 @@
 {% extends 'samples/base.html' %}
-{% block title %}{{ title }} - 实验室样品管理系统{% endblock %}
+{% load i18n %}
+{% block title %}{{ title }}{% translate "实验室样品管理" %}{% endblock %}
 {% block content %}
 <div class="card p-4 mx-auto" style="max-width: 620px;">
     <h4 class="mb-3">{{ title }}</h4>
@@ -19,8 +20,8 @@
         </div>
         {% endfor %}
         <div class="d-flex gap-2">
-            <button type="submit" class="btn btn-primary">保存</button>
-            <a href="{% url 'samples:user_list' %}" class="btn btn-outline-secondary">返回</a>
+            <button type="submit" class="btn btn-primary">{% translate "保存" %}</button>
+            <a href="{% url 'samples:user_list' %}" class="btn btn-outline-secondary">{% translate "返回" %}</a>
         </div>
     </form>
 </div>

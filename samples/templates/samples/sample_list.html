@@ -1,24 +1,26 @@
 {% extends 'samples/base.html' %}
-{% block title %}样品台账 - 实验室样品管理系统{% endblock %}
+{% load i18n %}
+{% block title %}{% translate "样品台账 - 实验室样品管理" %}{% endblock %}
 {% block content %}
 <div class="card p-4">
     <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
-        <h4 class="mb-0">样品台账 <span class="badge bg-secondary">{{ total_count }} 条</span></h4>
+        <h4 class="mb-0">{% translate "样品台账" %} <span class="badge bg-secondary">{{ total_count }}{% translate "条" %}</span></h4>
         <div>
-            <a href="{% url 'samples:stock_in' %}" class="btn btn-success btn-sm">入库</a>
-            <a href="{% url 'samples:stock_out' %}" class="btn btn-warning btn-sm">出库</a>
-            <a href="{% url 'samples:sample_create' %}" class="btn btn-primary btn-sm">＋ 新增样品</a>
-            <a href="{% url 'samples:excel_export' %}?{{ request.GET.urlencode }}" class="btn btn-outline-success btn-sm">导出（按筛选）</a>
-            <a href="{% url 'samples:excel_import' %}" class="btn btn-outline-secondary btn-sm">导入</a>
+            <a href="{% url 'samples:stock_in' %}" class="btn btn-success btn-sm">{% translate "入库" %}</a>
+            <a href="{% url 'samples:stock_out' %}" class="btn btn-warning btn-sm">{% translate "出库" %}</a>
+            <a href="{% url 'samples:sample_create' %}" class="btn btn-primary btn-sm">＋ {% translate "新增样品" %}</a>
+            <a href="{% url 'samples:excel_export' %}?{{ request.GET.urlencode }}" class="btn btn-outline-success btn-sm">{% translate "导出(按筛选)" %}</a>
+            <a href="{% url 'samples:excel_import' %}" class="btn btn-outline-secondary btn-sm">{% translate "导入" %}</a>
         </div>
     </div>
 
     <!-- 查询：带色列精确 + 无色列模糊 -->
     <form method="get" class="mb-3">
+        <input type="hidden" name="page_size" value="{{ page_size }}">
         <div class="row g-2 align-items-end">
             <div class="col-12">
-                <span class="badge badge-exact mb-1">🟡 黄色填充列 = 精确查询</span>
-                <span class="badge bg-light text-dark border mb-1">⬜ 无色列 = 模糊查询</span>
+                <span style="color: #000000;border: 2px solid #c8c8c8; padding: 4px 8px; border-radius: 4px;" class="badge badge-exact mb-1">🟡 {% translate "颜色填充列 = 精确查询" %}</span>
+                <span class="badge bg-light text-dark border mb-1">⬜ {% translate "无色列 = 模糊查询" %}</span>
             </div>
             <div class="col-md-3">{{ form.project.label_tag }}{{ form.project }}</div>
             <div class="col-md-2">{{ form.stage.label_tag }}{{ form.stage }}</div>
@@ -33,8 +35,8 @@
             <div class="col-md-3">{{ form.source.label_tag }}{{ form.source }}</div>
             <div class="col-md-3">{{ form.remark.label_tag }}{{ form.remark }}</div>
             <div class="col-md-12">
-                <button class="btn btn-primary btn-sm">查询</button>
-                <a href="{% url 'samples:sample_list' %}" class="btn btn-outline-secondary btn-sm">重置</a>
+                <button class="btn btn-primary btn-sm">{% translate "查询" %}</button>
+                <a href="{% url 'samples:sample_list' %}" class="btn btn-outline-secondary btn-sm">{% translate "重置" %}</a>
             </div>
         </div>
     </form>
@@ -43,8 +45,8 @@
         <table class="table table-hover align-middle">
             <thead class="table-light">
                 <tr>
-                    <th>SN</th><th>项目</th><th>阶段</th><th>SKU</th><th>CFG</th>
-                    <th>DUT</th><th>Location</th><th>来源</th><th>操作员</th><th>日期</th><th>状态</th><th>操作</th>
+                    <th>SN</th><th>Projec</th><th>Stage</th><th>SKU</th><th>CFG</th>
+                    <th>DUT</th><th>Location</th><th>Source</th><th>Operator</th><th>Date</th><th>Status</th><th>Operation</th>
                 </tr>
             </thead>
             <tbody>
@@ -58,31 +60,48 @@
                     <td>{{ s.date|date:"Y-m-d" }}</td>
                     <td><span class="badge {% if s.status == 'in_stock' %}bg-success{% else %}bg-danger{% endif %}">{{ s.status_label }}</span></td>
                     <td class="text-nowrap">
-                        <a href="{% url 'samples:sample_update' s.pk %}" class="btn btn-outline-primary btn-sm">编辑</a>
-                        <form method="post" action="{% url 'samples:sample_delete' s.pk %}" class="d-inline"
-                              onsubmit="return confirm('确定删除样品 {{ s.sn }} 吗？');">
+                        <a href="{% url 'samples:sample_update' s.pk %}" class="btn btn-outline-primary btn-sm">{% translate "编辑" %}</a>
+                        <form method="post"
+                              action="{% url 'samples:sample_delete' s.pk %}"
+                              class="d-inline"
+                              data-confirm-msg="{% translate '确定删除样品 {sn} 吗？' %}"
+                              onsubmit="return confirm(this.dataset.confirmMsg.replace('{sn}', this.dataset.sn))"
+                              data-sn="{{ s.sn }}">
                             {% csrf_token %}
-                            <button type="submit" class="btn btn-outline-danger btn-sm">删除</button>
+                            <button type="submit" class="btn btn-outline-danger btn-sm">{% translate "删除" %}</button>
                         </form>
                     </td>
                 </tr>
                 {% empty %}
-                <tr><td colspan="12" class="text-center text-muted py-4">暂无样品数据，点击「新增样品」或「导入 Excel」添加。</td></tr>
+                <tr><td colspan="12" class="text-center text-muted py-4">{% translate "暂无样品数据，点击「新增样品」或「导入 Excel」添加。" %}</td></tr>
                 {% endfor %}
             </tbody>
         </table>
     </div>
 
+    <!-- 每页条数：位于台账表格下方，始终可见，筛选条件随选择保留 -->
+    <form method="get" class="d-flex align-items-center justify-content-between flex-wrap gap-2 my-3" aria-label="每页显示数量">
+        {% for key, value in request.GET.items %}
+            {% if key != 'page' and key != 'page_size' %}<input type="hidden" name="{{ key }}" value="{{ value }}">{% endif %}
+        {% endfor %}
+        <div class="d-flex align-items-center gap-2">
+            <label for="page-size-select" class="form-label mb-0 text-nowrap">{% translate "每页显示" %}</label>
+            <select id="page-size-select" name="page_size" class="form-select form-select-sm" style="width:110px" onchange="this.form.submit()">
+                {% for size in page_sizes %}<option value="{{ size }}" {% if size == page_size %}selected{% endif %}>{{ size }} {% translate "条" %}</option>{% endfor %}
+            </select>
+        </div>
+        <span class="small text-muted">{% translate "共" %}{{ total_count }}{% translate "条 · 第" %} {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}{% translate "页" %}</span>
+    </form>
     <!-- 分页 -->
     {% if page_obj.has_other_pages %}
     <nav>
         <ul class="pagination pagination-sm justify-content-center">
             {% if page_obj.has_previous %}
-                <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}&{{ request.GET.urlencode|cut:'page=' }}">上一页</a></li>
+                <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}&{{ preserved_query }}">{% translate "上一页" %}</a></li>
             {% endif %}
             <li class="page-item disabled"><span class="page-link">{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span></li>
             {% if page_obj.has_next %}
-                <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}&{{ request.GET.urlencode|cut:'page=' }}">下一页</a></li>
+                <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}&{{ preserved_query }}">{% translate "下一页" %}</a></li>
             {% endif %}
         </ul>
     </nav>

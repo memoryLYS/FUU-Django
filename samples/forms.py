@@ -2,22 +2,22 @@ from django import forms
 from django.contrib.auth import authenticate
 from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth.password_validation import validate_password
-
-from .models import Project, Sample, User
+from django.utils.translation import gettext_lazy as _
+from .models import Location, Project, Sample, User
 
 # ============ 登录 ============
 class LoginForm(forms.Form):
     username = forms.CharField(
-        label='账号', max_length=150,
-        widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': '请输入账号',
+        label=_('账号'), max_length=150,
+        widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': _('请输入账号'),
                                       'autofocus': True}),
     )
     password = forms.CharField(
-        label='密码', max_length=128,
-        widget=forms.PasswordInput(attrs={'class': 'form-control', 'placeholder': '请输入密码'}),
+        label=_('密码'), max_length=128,
+        widget=forms.PasswordInput(attrs={'class': 'form-control', 'placeholder': _('请输入密码')}),
     )
     role = forms.ChoiceField(
-        label='登录身份', choices=User.ROLE_CHOICES, initial=User.ROLE_USER,
+        label=_('登录身份'), choices=User.ROLE_CHOICES, initial=User.ROLE_USER,
         widget=forms.Select(attrs={'class': 'form-select'}),
     )
 
@@ -28,10 +28,10 @@ class LoginForm(forms.Form):
         role = cleaned.get('role')
         user = authenticate(username=username, password=password)
         if user is None:
-            raise forms.ValidationError('账号或密码错误。')
+            raise forms.ValidationError(_('账号或密码错误。'))
         if user.role != role:
             raise forms.ValidationError(
-                '登录身份与账号角色不匹配（请选择「{}」）。'.format(
+                _('登录身份与账号角色不匹配（请选择「{}」）。').format(
                     dict(User.ROLE_CHOICES).get(user.role, user.role)))
         cleaned['user'] = user
         return cleaned
@@ -41,9 +41,9 @@ class LoginForm(forms.Form):
 class UserForm(forms.ModelForm):
     """新增 / 编辑个人账号（管理员操作）。"""
     password = forms.CharField(
-        label='密码', required=False, max_length=128,
-        widget=forms.PasswordInput(attrs={'class': 'form-control', 'placeholder': '留空则不修改密码'}),
-        help_text='新增时必填；编辑时留空表示保持原密码。',
+        label=_('密码'), required=False, max_length=128,
+        widget=forms.PasswordInput(attrs={'class': 'form-control', 'placeholder': _('留空则不修改密码')}),
+        help_text=_('新增时必填；编辑时留空表示保持原密码。'),
     )
 
     class Meta:
@@ -51,7 +51,7 @@ class UserForm(forms.ModelForm):
         fields = ['username', 'display_name', 'role', 'is_active']
         widgets = {
             'username': forms.TextInput(attrs={'class': 'form-control'}),
-            'display_name': forms.TextInput(attrs={'class': 'form-control', 'placeholder': '如：张三'}),
+            'display_name': forms.TextInput(attrs={'class': 'form-control', 'placeholder': _('如：张三')}),
             'role': forms.Select(attrs={'class': 'form-select'}),
             'is_active': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
         }
@@ -62,7 +62,7 @@ class UserForm(forms.ModelForm):
         if self.instance and self.instance.pk:
             qs = qs.exclude(pk=self.instance.pk)
         if qs.exists():
-            raise forms.ValidationError('该账号已存在。')
+            raise forms.ValidationError(_('该账号已存在。'))
         return username
 
     def clean_password(self):
@@ -78,7 +78,7 @@ class UserForm(forms.ModelForm):
     def clean(self):
         cleaned = super().clean()
         if not self.instance.pk and not cleaned.get('password'):
-            self.add_error('password', '新增账号时必须填写密码。')
+            self.add_error('password', _('新增账号时必须填写密码。'))
         return cleaned
 
     def save(self, commit=True):
@@ -97,7 +97,7 @@ class ProjectForm(forms.ModelForm):
         model = Project
         fields = ['name', 'description']
         widgets = {
-            'name': forms.TextInput(attrs={'class': 'form-control', 'placeholder': '如：A项目'}),
+            'name': forms.TextInput(attrs={'class': 'form-control', 'placeholder': _('如：A项目')}),
             'description': forms.TextInput(attrs={'class': 'form-control'}),
         }
 
@@ -105,25 +105,29 @@ class ProjectForm(forms.ModelForm):
 # ============ 样品新增/编辑 ============
 class SampleForm(forms.ModelForm):
     date = forms.DateField(
-        label='日期', required=False,
+        label=_('日期'), required=False,
         widget=forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}),
-        help_text='留空则默认当天',
+        help_text=_('留空则默认当天'),
     )
-    # project文本输入框
-    project = forms.CharField(
-        label='项目', max_length=100,
-        widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': '如：Aperol'}),
+    project = forms.ModelChoiceField(
+        label=_('项目'), queryset=Project.objects.none(), empty_label=_('请选择项目'),
+        widget=forms.Select(attrs={'class': 'form-select'}),
     )
-
+    location = forms.ChoiceField(
+        label='Location', required=False,
+        widget=forms.Select(attrs={'class': 'form-select'}),
+    )
+    field_order = ['project','stage', 'sku', 'cfg', 'dut', 'sn',
+                  'location', 'source', 'operator', 'date', 'remark', 'status']
     class Meta:
         model = Sample
         fields = ['project', 'stage', 'sku', 'cfg', 'dut', 'sn',
                   'location', 'source', 'operator', 'date', 'remark', 'status']
         widgets = {
             'stage': forms.Select(attrs={'class': 'form-control'}),
-            'sku': forms.TextInput(attrs={'class': 'form-control', 'placeholder': '如：AVM'}),
-            'cfg': forms.TextInput(attrs={'class': 'form-control', 'placeholder': '如：G2'}),
-            'dut': forms.TextInput(attrs={'class': 'form-control', 'placeholder': '如：A-1'}),
+            'sku': forms.TextInput(attrs={'class': 'form-control', 'placeholder': _('如：AVM')}),
+            'cfg': forms.TextInput(attrs={'class': 'form-control', 'placeholder': _('如：G2')}),
+            'dut': forms.TextInput(attrs={'class': 'form-control', 'placeholder': _('如：A-1')}),
             'sn': forms.TextInput(attrs={'class': 'form-control'}),
             'location': forms.TextInput(attrs={'class': 'form-control'}),
             'source': forms.TextInput(attrs={'class': 'form-control'}),
@@ -134,21 +138,16 @@ class SampleForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        # 编辑已有样品时，把当前项目名回填到输入框
-        if self.instance and self.instance.pk and self.instance.project_id:
-            self.fields['project'].initial = self.instance.project.name
-
-    def clean_project(self):
-        name = (self.cleaned_data.get('project') or '').strip()
-        if not name:
-            raise forms.ValidationError('项目不能为空')
-        return name
+        self.fields['project'].queryset = Project.objects.order_by('name')
+        locations = list(Location.objects.values_list('name', flat=True))
+        # 允许编辑历史记录中尚未登记的旧位置，不改变已有记录。
+        if self.instance and self.instance.pk and self.instance.location and self.instance.location not in locations:
+            locations.append(self.instance.location)
+        self.fields['location'].choices = [('', _('请选择 Location（可留空）'))] + [(v, v) for v in sorted(locations)]
 
     def save(self, commit=True):
         sample = super().save(commit=False)
-        # 按名称查找，不存在则创建，避免重复项目
-        project, _ = Project.objects.get_or_create(name=self.cleaned_data['project'])
-        sample.project = project
+        sample.project = self.cleaned_data['project']
         if commit:
             sample.save()
             self.save_m2m()
@@ -166,28 +165,27 @@ class SampleForm(forms.ModelForm):
         if sn:
             sn = sn.strip()
         if not sn:
-            raise forms.ValidationError('SN（序列号）不能为空')
+            raise forms.ValidationError(_('SN（序列号）不能为空'))
         return sn
 
 
 # ============ 查询精确 + 模糊 ============
 class SampleQueryForm(forms.Form):
-    # 精确匹配
+    # 项目以数据库主键提交，避免字符串与 ForeignKey 类型混用。
     project = forms.ModelChoiceField(
-        label='项目', required=False, queryset=Project.objects.none(),
-        widget=forms.TextInput(attrs={'class': 'form-select form-select-sm'}),
-
+        label=_('项目'), required=False, queryset=Project.objects.none(), empty_label=_('全部'),
+        widget=forms.Select(attrs={'class': 'form-select form-select-sm'}),
     )
     stage = forms.ChoiceField(
-        label='阶段', required=False, choices=[('', '全部')] + Sample.STAGE_CHOICES,
+        label=_('阶段'), required=False, choices=[('', _('全部'))] + Sample.STAGE_CHOICES,
         widget=forms.Select(attrs={'class': 'form-select form-select-sm'}),
     )
     sku = forms.CharField(label='SKU', required=False,
                           widget=forms.TextInput(attrs={'class': 'form-control form-control-sm'}))
     sn = forms.CharField(label='SN', required=False,
                          widget=forms.TextInput(attrs={'class': 'form-control form-control-sm'}))
-    location = forms.CharField(label='Location', required=False,
-                               widget=forms.TextInput(attrs={'class': 'form-control form-control-sm'}))
+    location = forms.ChoiceField(label='Location', required=False,
+        widget=forms.Select(attrs={'class': 'form-select form-select-sm'}))
     operator = forms.CharField(label='Operator', required=False,
                                widget=forms.TextInput(attrs={'class': 'form-control form-control-sm'}))
     date = forms.DateField(label='Date', required=False,
@@ -202,39 +200,46 @@ class SampleQueryForm(forms.Form):
     remark = forms.CharField(label='Remark', required=False,
                              widget=forms.TextInput(attrs={'class': 'form-control form-control-sm'}))
     status = forms.ChoiceField(
-        label='库存状态', required=False, choices=[('', '全部')] + Sample.STATUS_CHOICES,
+        label=_('库存状态'), required=False, choices=[('', _('全部'))] + Sample.STATUS_CHOICES,
         widget=forms.Select(attrs={'class': 'form-select form-select-sm'}),
     )
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields['project'].queryset = Project.objects.all().order_by('name')
-
+        self.fields['project'].queryset = Project.objects.order_by('name')
+        locations = set(Location.objects.values_list('name', flat=True))
+        # 历史位置仍可检索，但不作为新增/入库的可选位置。
+        locations.update(Sample.objects.exclude(location='').values_list('location', flat=True).distinct())
+        self.fields['location'].choices = [('', _('全部'))] + [(v, v) for v in sorted(locations)]
 
 # ============ 入库 / 出库 ============
 class StockInForm(forms.Form):
     """入库登记：按 SN 入库（样品必须已存在，否则先新增样品）。"""
     sn = forms.CharField(
-        label='扫描 / 输入 SN', max_length=100,
+        label=_('扫描 / 输入 SN'), max_length=100,
         widget=forms.TextInput(attrs={
             'class': 'form-control form-control-lg',
-            'placeholder': '扫描 SN 后按回车，或手动输入',
+            'placeholder': _('扫描 SN 后按回车，或手动输入'),
             'autofocus': True, 'autocomplete': 'off',
         }),
     )
-    location = forms.CharField(
-        label='入库位置', required=False, max_length=100,
-        widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': '留空则沿用样品现有位置'}),
+    location = forms.ChoiceField(
+        label=_('入库位置'), required=False,
+        widget=forms.Select(attrs={'class': 'form-select'}),
     )
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        names = Location.objects.values_list('name', flat=True)
+        self.fields['location'].choices = [('', _('沿用样品现有位置'))] + [(v, v) for v in names]
 
 class StockOutForm(forms.Form):
     """出库登记：按 SN 查询，修改 Location 后出库。"""
     sn = forms.CharField(
-        label='扫描 / 输入 SN', max_length=100,
+        label=_('扫描 / 输入 SN'), max_length=100,
         widget=forms.TextInput(attrs={
             'class': 'form-control form-control-lg',
-            'placeholder': '扫描 SN 后按回车，弹出样品信息',
+            'placeholder': _('扫描 SN 后按回车，弹出样品信息'),
             'autofocus': True, 'autocomplete': 'off',
         }),
     )
@@ -243,10 +248,22 @@ class StockOutForm(forms.Form):
 class ExcelImportForm(forms.Form):
     """Excel 导入表单"""
     file = forms.FileField(
-        label='选择 Excel 文件 (.xlsx)',
+        label=_('选择 Excel 文件 (.xlsx)'),
         widget=forms.ClearableFileInput(attrs={'class': 'form-control', 'accept': '.xlsx'}),
     )
     upsert = forms.BooleanField(
-        label='已存在的 SN 自动更新（upsert）', required=False, initial=True,
+        label=_('已存在的 SN 自动更新（upsert）'), required=False, initial=True,
         widget=forms.CheckboxInput(attrs={'class': 'form-check-input'}),
     )
+
+class LocationForm(forms.ModelForm):
+    class Meta:
+        model = Location
+        fields = ['name']
+        widgets = {'name': forms.TextInput(attrs={'class': 'form-control', 'placeholder': _('请输入 Location 名称')})}
+
+    def clean_name(self):
+        name = self.cleaned_data['name'].strip()
+        if not name:
+            raise forms.ValidationError(_('Location 名称不能为空。'))
+        return name

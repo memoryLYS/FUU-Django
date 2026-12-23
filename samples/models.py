@@ -6,7 +6,7 @@ Excel 列: Project | Stage | SKU | CFG | DUT | SN | Location | Source | Operator
 """
 from django.contrib.auth.models import AbstractUser
 from django.db import models
-
+from django.utils.translation import gettext_lazy as _
 
 class User(AbstractUser):
     """自定义用户：区分 管理员 / 个人"""
@@ -14,18 +14,18 @@ class User(AbstractUser):
     ROLE_ADMIN = 'admin'   # 管理员：可管理用户 + 全部样品功能
     ROLE_USER = 'user'     # 个人：仅样品操作与管理
     ROLE_CHOICES = [
-        (ROLE_ADMIN, '管理员'),
-        (ROLE_USER, '个人'),
+        (ROLE_ADMIN, _('管理员')),
+        (ROLE_USER, _('个人')),
     ]
 
-    role = models.CharField('角色', max_length=10, choices=ROLE_CHOICES,
+    role = models.CharField(_('角色'), max_length=10, choices=ROLE_CHOICES,
                             default=ROLE_USER)
     # 个人账号显示名
-    display_name = models.CharField('姓名', max_length=50, blank=True, default='')
+    display_name = models.CharField(_('姓名'), max_length=50, blank=True, default='')
 
     class Meta(AbstractUser.Meta):
-        verbose_name = '系统用户'
-        verbose_name_plural = '系统用户'
+        verbose_name = _('系统用户')
+        verbose_name_plural = _('系统用户')
 
     def __str__(self):
         return '{}（{}）'.format(self.username,
@@ -37,14 +37,28 @@ class User(AbstractUser):
 
 class Project(models.Model):
     """项目（对应 Excel Project 列，精确查询）"""
-    name = models.CharField('项目名称', max_length=100, unique=True)
-    description = models.CharField('项目描述', max_length=255, blank=True, default='')
-    created_at = models.DateTimeField('创建时间', auto_now_add=True)
+    name = models.CharField(_('项目名称'), max_length=100, unique=True)
+    description = models.CharField(_('项目描述'), max_length=255, blank=True, default='')
+    created_at = models.DateTimeField(_('创建时间'), auto_now_add=True)
 
     class Meta:
         ordering = ['name']
-        verbose_name = '项目'
-        verbose_name_plural = '项目'
+        verbose_name = _('项目')
+        verbose_name_plural = _('项目')
+
+    def __str__(self):
+        return self.name
+
+
+class Location(models.Model):
+    """管理员维护的 Location 字典，样品仍保存位置名称以兼容历史数据。"""
+    name = models.CharField(_('Location 名称'), max_length=100, unique=True)
+    created_at = models.DateTimeField(_('创建时间'), auto_now_add=True)
+
+    class Meta:
+        ordering = ['name']
+        verbose_name = 'Location'
+        verbose_name_plural = 'Locations'
 
     def __str__(self):
         return self.name
@@ -68,38 +82,38 @@ class Sample(models.Model):
     STATUS_IN = 'in_stock'    # 在库
     STATUS_OUT = 'out_stock'  # 出库
     STATUS_CHOICES = [
-        (STATUS_IN, '在库'),
-        (STATUS_OUT, '出库'),
+        (STATUS_IN, _('在库')),
+        (STATUS_OUT, _('出库')),
     ]
 
     # ---------- 业务字段 ----------
     project = models.ForeignKey(
-        Project, verbose_name='项目', on_delete=models.PROTECT,
+        Project, verbose_name='Project', on_delete=models.PROTECT,
         related_name='samples',
     )
-    stage = models.CharField('阶段', max_length=20, choices=STAGE_CHOICES,
+    stage = models.CharField('Stage', max_length=20, choices=STAGE_CHOICES,
                              default='DVT')
     sku = models.CharField('SKU', max_length=50, blank=True, default='')
     cfg = models.CharField('CFG（配置）', max_length=50, blank=True, default='')
     dut = models.CharField('DUT（被测件）', max_length=100, blank=True, default='')
     sn = models.CharField('SN（序列号）', max_length=100, unique=True)
-    location = models.CharField('Location（存放位置）', max_length=100,
+    location = models.CharField('Location', max_length=100,
                                 blank=True, default='')
-    source = models.CharField('来源', max_length=100, blank=True, default='')
-    operator = models.CharField('操作员', max_length=50, blank=True, default='')
-    date = models.DateField('日期', blank=True, null=True)
-    remark = models.TextField('备注', blank=True, default='')
+    source = models.CharField('Source', max_length=100, blank=True, default='')
+    operator = models.CharField('Operator', max_length=50, blank=True, default='')
+    date = models.DateField('Date', blank=True, null=True)
+    remark = models.TextField('Instructions', blank=True, default='')
 
     # ---------- 系统字段 ----------
-    status = models.CharField('库存状态', max_length=10,
+    status = models.CharField(_('库存状态'), max_length=10,
                               choices=STATUS_CHOICES, default=STATUS_IN)
-    created_at = models.DateTimeField('创建时间', auto_now_add=True)
-    updated_at = models.DateTimeField('更新时间', auto_now=True)
+    created_at = models.DateTimeField(_('创建时间'), auto_now_add=True)
+    updated_at = models.DateTimeField(_('更新时间'), auto_now=True)
 
     class Meta:
         ordering = ['-date', '-id']
-        verbose_name = '样品'
-        verbose_name_plural = '样品'
+        verbose_name = _('样品')
+        verbose_name_plural = _('样品')
 
     def __str__(self):
         return '{}-{}'.format(self.project.name, self.sn)
@@ -117,29 +131,29 @@ class StockLog(models.Model):
     TYPE_IN = 'in'      # 入库
     TYPE_OUT = 'out'    # 出库
     TYPE_CHOICES = [
-        (TYPE_IN, '入库'),
-        (TYPE_OUT, '出库'),
+        (TYPE_IN, _('入库')),
+        (TYPE_OUT, _('出库')),
     ]
 
     sample = models.ForeignKey(
-        Sample, verbose_name='样品', on_delete=models.CASCADE,
+        Sample, verbose_name=_('样品'), on_delete=models.CASCADE,
         related_name='stock_logs',
     )
-    type = models.CharField('类型', max_length=5, choices=TYPE_CHOICES)
+    type = models.CharField(_('类型'), max_length=5, choices=TYPE_CHOICES)
     operator = models.ForeignKey(
-        User, verbose_name='操作人', on_delete=models.SET_NULL,
+        User, verbose_name=_('操作人'), on_delete=models.SET_NULL,
         null=True, blank=True, related_name='stock_logs',
     )
-    operator_name = models.CharField('操作人姓名', max_length=50, blank=True, default='')
-    from_location = models.CharField('原位置', max_length=100, blank=True, default='')
-    to_location = models.CharField('目标位置', max_length=100, blank=True, default='')
-    remark = models.CharField('备注', max_length=255, blank=True, default='')
-    created_at = models.DateTimeField('操作时间', auto_now_add=True)
+    operator_name = models.CharField(_('操作人姓名'), max_length=50, blank=True, default='')
+    from_location = models.CharField(_('原位置'), max_length=100, blank=True, default='')
+    to_location = models.CharField(_('目标位置'), max_length=100, blank=True, default='')
+    remark = models.CharField(_('操作说明'), max_length=255, blank=True, default='')
+    created_at = models.DateTimeField(_('操作时间'), auto_now_add=True)
 
     class Meta:
         ordering = ['-created_at']
-        verbose_name = '出入库记录'
-        verbose_name_plural = '出入库记录'
+        verbose_name = _('出入库记录')
+        verbose_name_plural = _('出入库记录')
 
     def __str__(self):
         return '{} {} {}'.format(self.sample.sn,

@@ -7,14 +7,14 @@ from django.contrib.auth import login as auth_login, logout as auth_logout
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
 from django.db.models import Count, Q
-from django.http import HttpResponse
+from django.http import HttpResponse, QueryDict
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_POST
-
+from django.utils.translation import gettext_lazy as _
 from .forms import (ExcelImportForm, LoginForm, ProjectForm, SampleForm,
-                    SampleQueryForm, StockInForm, StockOutForm, UserForm)
-from .models import Project, Sample, StockLog, User
+                    SampleQueryForm, StockInForm, StockOutForm, UserForm, LocationForm)
+from .models import Location, Project, Sample, StockLog, User
 
 
 # ============ 权限装饰器 ============
@@ -24,7 +24,7 @@ def admin_required(view_func):
     @login_required
     def wrapper(request, *args, **kwargs):
         if not request.user.is_admin():
-            messages.error(request, '该功能仅管理员可用。')
+            messages.error(request, _('该功能仅管理员可用。'))
             return redirect('samples:dashboard')
         return view_func(request, *args, **kwargs)
     return wrapper
@@ -38,7 +38,7 @@ def login_view(request):
     if request.method == 'POST' and form.is_valid():
         user = form.cleaned_data['user']
         auth_login(request, user)
-        messages.success(request, '欢迎，{}。'.format(user.get_username()))
+        messages.success(request, 'Welocome，{}。'.format(user.get_username()))
         return redirect('samples:dashboard')
     return render(request, 'samples/login.html', {'form': form})
 
@@ -112,13 +112,26 @@ def sample_list(request):
         if data.get('status'):
             qs = qs.filter(status=data['status'])
 
-    paginator = Paginator(qs, 15)
+    allowed_sizes = (10, 20, 50, 100, 200)
+    try:
+        page_size = int(request.GET.get('page_size', 20))
+    except (ValueError, TypeError):
+        page_size = 20
+    if page_size not in allowed_sizes:
+        page_size = 20
+    paginator = Paginator(qs, page_size)
     page = paginator.get_page(request.GET.get('page'))
+    query_params = request.GET.copy()
+    query_params.pop('page', None)
+    preserved_query = query_params.urlencode()
 
     context = {
         'page_obj': page,
         'form': form,
         'total_count': paginator.count,
+        'page_size': page_size,
+        'page_sizes': allowed_sizes,
+        'preserved_query': preserved_query,
     }
     return render(request, 'samples/sample_list.html', context)
 
@@ -134,13 +147,13 @@ def sample_create(request):
                 sample=sample, type=StockLog.TYPE_IN,
                 operator=request.user,
                 operator_name=request.user.display_name or request.user.username,
-                to_location=sample.location, remark='新增样品并入库',
+                to_location=sample.location, remark=_('新增样品并入库'),
             )
-            messages.success(request, '样品已新增并入库存档。')
+            messages.success(request, _('样品已新增并入库存档。'))
             return redirect('samples:sample_list')
     else:
         form = SampleForm()
-    return render(request, 'samples/sample_form.html', {'form': form, 'title': '新增样品'})
+    return render(request, 'samples/sample_form.html', {'form': form, 'title': _('新增样品')})
 
 
 @login_required
@@ -150,12 +163,12 @@ def sample_update(request, pk):
         form = SampleForm(request.POST, instance=sample)
         if form.is_valid():
             form.save()
-            messages.success(request, '样品已更新。')
+            messages.success(request, _('样品已更新。'))
             return redirect('samples:sample_list')
     else:
         form = SampleForm(instance=sample)
     return render(request, 'samples/sample_form.html',
-                  {'form': form, 'title': '编辑样品', 'sample': sample})
+                  {'form': form, 'title': _('编辑样品'), 'sample': sample})
 
 
 @login_required
@@ -164,21 +177,21 @@ def sample_delete(request, pk):
     sample = get_object_or_404(Sample, pk=pk)
     sn = sample.sn
     sample.delete()
-    messages.success(request, '样品「{}」已删除。'.format(sn))
+    messages.success(request, _('样品「{}」已删除。').format(sn))
     return redirect('samples:sample_list')
 
 
-@login_required
+@admin_required
 def project_create(request):
     if request.method == 'POST':
         form = ProjectForm(request.POST)
         if form.is_valid():
             form.save()
-            messages.success(request, '项目已新增。')
+            messages.success(request, _('项目已新增。'))
             return redirect('samples:sample_create')
     else:
         form = ProjectForm()
-    return render(request, 'samples/sample_form.html', {'form': form, 'title': '新增项目'})
+    return render(request, 'samples/sample_form.html', {'form': form, 'title': _('新增项目')})
 
 
 # ============ 入库登记 ============
@@ -191,10 +204,10 @@ def stock_in(request):
             sn = form.cleaned_data['sn'].strip()
             sample = Sample.objects.filter(sn=sn).first()
             if sample is None:
-                messages.error(request, '未找到 SN「{}」对应的样品，请先在「新增样品」中登记。'.format(sn))
+                messages.error(request, _('未找到 SN「{}」对应的样品，请先在「新增样品」中登记。').format(sn))
             else:
                 old_location = sample.location
-                new_location = form.cleaned_data['location'].strip() or old_location
+                new_location = form.cleaned_data['location'] or old_location
                 if sample.status != Sample.STATUS_IN or new_location != old_location:
                     sample.location = new_location
                     sample.status = Sample.STATUS_IN
@@ -205,10 +218,10 @@ def stock_in(request):
                         operator=request.user,
                         operator_name=request.user.display_name or request.user.username,
                         from_location=old_location, to_location=new_location,
-                        remark='入库登记',
+                        remark=_('入库登记'),
                     )
                 result = {'sn': sn, 'sample': sample, 'action': 'in'}
-                messages.success(request, 'SN「{}」已入库。'.format(sn))
+                messages.success(request, _('SN「{}」已入库。').format(sn))
             form = StockInForm()  # 清空，便于连续扫描
     else:
         form = StockInForm()
@@ -219,19 +232,18 @@ def stock_in(request):
 @login_required
 def stock_out(request):
     """GET ?sn=xxx：查询样品并弹出信息；POST：确认出库并更新 Location。"""
-    locations = (Sample.objects.exclude(location='')
-                 .values_list('location', flat=True).distinct().order_by('location'))
+    locations = Location.objects.values_list('name', flat=True)
 
     if request.method == 'POST':
         sample_id = request.POST.get('sample_id')
         new_location = request.POST.get('location', '').strip()
         sample = Sample.objects.filter(pk=sample_id).first() if sample_id else None
         if sample is None:
-            messages.error(request, '样品不存在或已被删除，请重新扫描。')
+            messages.error(request, _('样品不存在或已被删除，请重新扫描。'))
             return redirect('samples:stock_out')
-        if not new_location:
-            messages.error(request, '请选择出库后的 Location 位置。')
-            return redirect('samples:stock_out?sn={}'.format(sample.sn))
+        if not new_location or not Location.objects.filter(name=new_location).exists():
+            messages.error(request, _('请选择管理员维护的有效 Location。'))
+            return redirect('samples:stock_out')
         old_location = sample.location
         sample.location = new_location
         sample.status = Sample.STATUS_OUT
@@ -242,9 +254,9 @@ def stock_out(request):
             operator=request.user,
             operator_name=request.user.display_name or request.user.username,
             from_location=old_location, to_location=new_location,
-            remark='出库登记',
+            remark=_('出库登记'),
         )
-        messages.success(request, 'SN「{}」已出库，位置更新为「{}」。'.format(sample.sn, new_location))
+        messages.success(request, _('SN「{}」已出库，位置更新为「{}」。').format(sample.sn, new_location))
         return redirect('samples:stock_out')
 
     # GET 分支：扫描 SN 后展示该 SN 信息
@@ -253,7 +265,7 @@ def stock_out(request):
     if sn:
         matched = Sample.objects.select_related('project').filter(sn=sn).first()
         if matched is None:
-            messages.warning(request, '未找到 SN「{}」对应的样品。'.format(sn))
+            messages.warning(request, _('未找到 SN「{}」对应的样品。').format(sn))
 
     form = StockOutForm(initial={'sn': sn})
     return render(request, 'samples/stock_out.html', {
@@ -274,7 +286,9 @@ def stock_logs(request):
 @admin_required
 def user_list(request):
     users = User.objects.all().order_by('role', 'username')
-    return render(request, 'samples/user_list.html', {'users': users})
+    return render(request, 'samples/user_list.html', {
+        'users': users, 'projects': Project.objects.all(), 'locations': Location.objects.all(),
+    })
 
 
 @admin_required
@@ -283,28 +297,28 @@ def user_create(request):
         form = UserForm(request.POST)
         if form.is_valid():
             form.save()
-            messages.success(request, '账号已创建。')
+            messages.success(request, _('账号已创建。'))
             return redirect('samples:user_list')
     else:
         form = UserForm(initial={'role': User.ROLE_USER, 'is_active': True})
-    return render(request, 'samples/user_form.html', {'form': form, 'title': '新增账号'})
+    return render(request, 'samples/user_form.html', {'form': form, 'title': _('新增账号')})
 
 
 @admin_required
 def user_update(request, pk):
     user = get_object_or_404(User, pk=pk)
     if user.is_superuser:
-        messages.warning(request, '超级管理员账号不可在此编辑。')
+        messages.warning(request, _('超级管理员账号不可在此编辑。'))
         return redirect('samples:user_list')
     if request.method == 'POST':
         form = UserForm(request.POST, instance=user)
         if form.is_valid():
             form.save()
-            messages.success(request, '账号已更新。')
+            messages.success(request, _('账号已更新。'))
             return redirect('samples:user_list')
     else:
         form = UserForm(instance=user)
-    return render(request, 'samples/user_form.html', {'form': form, 'title': '编辑账号', 'user': user})
+    return render(request, 'samples/user_form.html', {'form': form, 'title': _('编辑账号'), 'user': user})
 
 
 @admin_required
@@ -312,14 +326,60 @@ def user_update(request, pk):
 def user_delete(request, pk):
     user = get_object_or_404(User, pk=pk)
     if user == request.user:
-        messages.error(request, '不能删除当前登录账号。')
+        messages.error(request, _('不能删除当前登录账号。'))
         return redirect('samples:user_list')
     if user.is_superuser:
-        messages.error(request, '超级管理员账号不可删除。')
+        messages.error(request, _('超级管理员账号不可删除。'))
         return redirect('samples:user_list')
     username = user.username
     user.delete()
-    messages.success(request, '账号「{}」已删除。'.format(username))
+    messages.success(request, _('账号「{}」已删除。').format(username))
+    return redirect('samples:user_list')
+
+
+# ============ 项目 / Location 字典管理（仅管理员） ============
+@admin_required
+def project_manage_create(request):
+    form = ProjectForm(request.POST or None)
+    if request.method == 'POST' and form.is_valid():
+        form.save()
+        messages.success(request, _('项目已添加。'))
+        return redirect('samples:user_list')
+    return render(request, 'samples/dictionary_form.html', {'form': form, 'title': _('新增项目')})
+
+
+@admin_required
+@require_POST
+def project_manage_delete(request, pk):
+    project = get_object_or_404(Project, pk=pk)
+    if Sample.objects.filter(project=project).exists():
+        messages.error(request, _('项目已有样品引用，不能删除。请先处理相关样品。'))
+    else:
+        project.delete()
+        messages.success(request, _('项目已删除。'))
+    return redirect('samples:user_list')
+
+
+@admin_required
+def location_manage_create(request):
+    form = LocationForm(request.POST or None)
+    if request.method == 'POST' and form.is_valid():
+        form.save()
+        messages.success(request, _('Location 已添加。'))
+        return redirect('samples:user_list')
+    return render(request, 'samples/dictionary_form.html', {'form': form, 'title': _('新增 Location')})
+
+
+@admin_required
+@require_POST
+def location_manage_delete(request, pk):
+    location = get_object_or_404(Location, pk=pk)
+    if (Sample.objects.filter(location=location.name).exists() or
+            StockLog.objects.filter(Q(from_location=location.name) | Q(to_location=location.name)).exists()):
+        messages.error(request, _('该 Location 已被样品或出入库流水引用，不能删除。'))
+    else:
+        location.delete()
+        messages.success(request, _('Location 已删除。'))
     return redirect('samples:user_list')
 
 
@@ -332,23 +392,23 @@ def excel_import(request):
             try:
                 import openpyxl
             except ImportError:
-                messages.error(request, '服务器未安装 openpyxl。')
+                messages.error(request, _('服务器未安装 openpyxl。'))
                 form = ExcelImportForm()
                 return render(request, 'samples/excel_import.html', {'form': form})
             upload = request.FILES['file']
             try:
                 wb = openpyxl.load_workbook(upload, data_only=True)
             except Exception as exc:  # noqa: BLE001
-                messages.error(request, '无法解析 Excel 文件：{}'.format(exc))
+                messages.error(request, _('无法解析 Excel 文件：{}').format(exc))
                 return render(request, 'samples/excel_import.html', {'form': form})
 
             from .excel_io import import_records, parse_workbook
             records = parse_workbook(wb)
             if not records:
-                messages.warning(request, '未解析到有效数据行，请检查表头与首行数据。')
+                messages.warning(request, _('未解析到有效数据行，请检查表头与首行数据。'))
             else:
                 stats = import_records(records, upsert=form.cleaned_data['upsert'])
-                messages.success(request, '导入完成：{} 行，新增 {}，更新 {}，跳过 {}，失败 {}'.format(
+                messages.success(request, _('导入完成：{} 行，新增 {}，更新 {}，跳过 {}，失败 {}').format(
                     len(records), stats['created'], stats['updated'],
                     stats['skipped'], stats['errors'],
                 ))
@@ -365,7 +425,7 @@ def excel_export(request):
         import openpyxl
         from openpyxl.styles import Font, PatternFill
     except ImportError:
-        messages.error(request, '服务器未安装 openpyxl。')
+        messages.error(request, _('服务器未安装 openpyxl。'))
         return redirect('samples:sample_list')
 
     # 应用查询条件，与列表一致
@@ -404,7 +464,7 @@ def excel_export(request):
 
     wb = openpyxl.Workbook()
     ws = wb.active
-    ws.title = '样品台账'
+    ws.title = _('样品台账')
     ws.append(headers)
     for s in qs:
         ws.append([

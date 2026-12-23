@@ -1,24 +1,30 @@
 {% extends 'samples/base.html' %}
-{% block title %}看板 - 实验室样品管理系统{% endblock %}
+{% load i18n %}
+{% block title %}{% translate "看板 - 实验室样品管理" %}{% endblock %}
 {% block content %}
+<style>
+.distribution-scroll { max-height: 230px; overflow-y: auto; overflow-x: hidden; scrollbar-gutter: stable; }
+.distribution-scroll > .mb-2 { min-height: 38px; margin-bottom: 8px !important; }
+.distribution-scroll .small span:first-child { overflow-wrap: anywhere; }
+</style>
 <!-- 统计卡片 -->
 <div class="row g-3 mb-4">
     <div class="col-md-4">
         <div class="card stat-card p-3 text-center">
             <div class="stat-num text-primary">{{ total }}</div>
-            <div class="stat-label">样品总数</div>
+            <div class="stat-label">{% translate "样品总数" %}</div>
         </div>
     </div>
     <div class="col-md-4">
         <div class="card stat-card p-3 text-center">
             <div class="stat-num text-success">{{ in_count }}</div>
-            <div class="stat-label">在库样品（入库）</div>
+            <div class="stat-label">{% translate "在库样品（入库）" %}</div>
         </div>
     </div>
     <div class="col-md-4">
         <div class="card stat-card p-3 text-center">
             <div class="stat-num text-danger">{{ out_count }}</div>
-            <div class="stat-label">出库样品</div>
+            <div class="stat-label">{% translate "出库样品" %}</div>
         </div>
     </div>
 </div>
@@ -27,7 +33,8 @@
     <!-- 按阶段分布 -->
     <div class="col-md-4">
         <div class="card p-3 h-100">
-            <h6 class="mb-3">按阶段分布</h6>
+            <h6 class="mb-3">{% translate "按阶段分布" %}</h6>
+            <div class="distribution-scroll" role="region" aria-label="按阶段分布">
             {% for item in stage_counts %}
             <div class="mb-2">
                 <div class="d-flex justify-content-between small">
@@ -38,14 +45,16 @@
                 </div>
             </div>
             {% empty %}
-            <p class="text-muted small">暂无数据</p>
+            <p class="text-muted small">{% translate "暂无数据" %}</p>
             {% endfor %}
+            </div>
         </div>
     </div>
     <!-- 按项目分布 -->
     <div class="col-md-4">
         <div class="card p-3 h-100">
-            <h6 class="mb-3">按项目分布</h6>
+            <h6 class="mb-3">{% translate "按项目分布" %}</h6>
+            <div class="distribution-scroll" role="region" aria-label="按项目分布">
             {% for item in project_counts %}
             <div class="mb-2">
                 <div class="d-flex justify-content-between small">
@@ -56,14 +65,16 @@
                 </div>
             </div>
             {% empty %}
-            <p class="text-muted small">暂无数据</p>
+            <p class="text-muted small">{% translate "暂无数据" %}</p>
             {% endfor %}
+            </div>
         </div>
     </div>
     <!-- 按位置分布 -->
     <div class="col-md-4">
         <div class="card p-3 h-100">
-            <h6 class="mb-3">按存放位置分布</h6>
+            <h6 class="mb-3">{% translate "按存放位置分布" %}</h6>
+            <div class="distribution-scroll" role="region" aria-label="按存放位置分布">
             {% for item in location_counts %}
             <div class="mb-2">
                 <div class="d-flex justify-content-between small">
@@ -74,8 +85,9 @@
                 </div>
             </div>
             {% empty %}
-            <p class="text-muted small">暂无数据</p>
+            <p class="text-muted small">{% translate "暂无数据" %}</p>
             {% endfor %}
+            </div>
         </div>
     </div>
 </div>
@@ -83,12 +95,12 @@
 <!-- 最近记录 -->
 <div class="card p-3">
     <div class="d-flex justify-content-between align-items-center mb-2">
-        <h6 class="mb-0">最近录入的样品</h6>
-        <a href="{% url 'samples:sample_list' %}" class="small">查看全部 →</a>
+        <h6 class="mb-0">{% translate "最近录入的样品" %}</h6>
+        <a href="{% url 'samples:sample_list' %}" class="small">{% translate "查看全部" %}</a>
     </div>
     <div class="table-responsive">
         <table class="table table-sm">
-            <thead class="table-light"><tr><th>SN</th><th>项目</th><th>阶段</th><th>SKU</th><th>位置</th><th>状态</th><th>操作员</th><th>日期</th></tr></thead>
+            <thead class="table-light"><tr><th>SN</th><th>Projec</th><th>Stage</th><th>SKU</th><th>Location</th><th>Status</th><th>Operator</th><th>Date</th></tr></thead>
             <tbody>
                 {% for s in recent %}
                 <tr>
@@ -98,11 +110,10 @@
                     <td>{{ s.operator }}</td><td>{{ s.date|date:"Y-m-d" }}</td>
                 </tr>
                 {% empty %}
-                <tr><td colspan="8" class="text-center text-muted py-3">暂无数据，<a href="{% url 'samples:excel_import' %}">从 Excel 导入</a> 或 <a href="{% url 'samples:sample_create' %}">手动新增</a>。</td></tr>
+                <tr><td colspan="8" class="text-center text-muted py-3">{% translate "暂无数据" %}，<a href="{% url 'samples:excel_import' %}">{% translate "从Excel导入" %}</a> {% translate "或" %} <a href="{% url 'samples:sample_create' %}">{% translate "手动新增" %}</a>。</td></tr>
                 {% endfor %}
             </tbody>
         </table>
     </div>
 </div>
 {% endblock %}
-

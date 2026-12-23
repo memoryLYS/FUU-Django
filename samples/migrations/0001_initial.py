@@ -6,7 +6,7 @@ import django.contrib.auth.validators
 from django.db import migrations, models
 import django.db.models.deletion
 import django.utils.timezone
-
+from django.utils.translation import gettext_lazy as _
 
 class Migration(migrations.Migration):
 
@@ -37,8 +37,8 @@ class Migration(migrations.Migration):
                 ('user_permissions', models.ManyToManyField(blank=True, help_text='Specific permissions for this user.', related_name='user_set', related_query_name='user', to='auth.permission', verbose_name='user permissions')),
             ],
             options={
-                'verbose_name': '系统用户',
-                'verbose_name_plural': '系统用户',
+                'verbose_name': _('系统用户'),
+                'verbose_name_plural': _('系统用户'),
                 'abstract': False,
             },
             managers=[
@@ -54,8 +54,8 @@ class Migration(migrations.Migration):
                 ('created_at', models.DateTimeField(auto_now_add=True, verbose_name='创建时间')),
             ],
             options={
-                'verbose_name': '项目',
-                'verbose_name_plural': '项目',
+                'verbose_name': 'Project',
+                'verbose_name_plural': 'Project',
                 'ordering': ['name'],
             },
         ),
@@ -65,22 +65,22 @@ class Migration(migrations.Migration):
                 ('id', models.AutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
                 ('stage', models.CharField(choices=[('DVT', 'DVT（设计验证）'), ('EVT', 'EVT（工程验证）'), ('ORT', 'ORT（可靠性验证）'), ('ORT1', 'ORT1'), ('ORT6', 'ORT6'), ('PR', 'PR（预量产）'), ('MP', 'MP（量产）'), ('OTHER', '其他')], default='DVT', max_length=20, verbose_name='阶段')),
                 ('sku', models.CharField(blank=True, default='', max_length=50, verbose_name='SKU')),
-                ('cfg', models.CharField(blank=True, default='', max_length=50, verbose_name='CFG（配置）')),
-                ('dut', models.CharField(blank=True, default='', max_length=100, verbose_name='DUT（被测件）')),
-                ('sn', models.CharField(max_length=100, unique=True, verbose_name='SN（序列号）')),
-                ('location', models.CharField(blank=True, default='', max_length=100, verbose_name='Location（存放位置）')),
-                ('source', models.CharField(blank=True, default='', max_length=100, verbose_name='来源')),
-                ('operator', models.CharField(blank=True, default='', max_length=50, verbose_name='操作员')),
-                ('date', models.DateField(blank=True, null=True, verbose_name='日期')),
+                ('cfg', models.CharField(blank=True, default='', max_length=50, verbose_name='CFG')),
+                ('dut', models.CharField(blank=True, default='', max_length=100, verbose_name='DUT')),
+                ('sn', models.CharField(max_length=100, unique=True, verbose_name='SN')),
+                ('location', models.CharField(blank=True, default='', max_length=100, verbose_name='Location')),
+                ('source', models.CharField(blank=True, default='', max_length=100, verbose_name='Source')),
+                ('operator', models.CharField(blank=True, default='', max_length=50, verbose_name='Operator')),
+                ('date', models.DateField(blank=True, null=True, verbose_name='Date')),
                 ('remark', models.TextField(blank=True, default='', verbose_name='备注')),
-                ('status', models.CharField(choices=[('in_stock', '在库'), ('out_stock', '出库')], default='in_stock', max_length=10, verbose_name='库存状态')),
-                ('created_at', models.DateTimeField(auto_now_add=True, verbose_name='创建时间')),
-                ('updated_at', models.DateTimeField(auto_now=True, verbose_name='更新时间')),
-                ('project', models.ForeignKey(on_delete=django.db.models.deletion.PROTECT, related_name='samples', to='samples.project', verbose_name='项目')),
+                ('status', models.CharField(choices=[('in_stock', _('在库')), ('out_stock', _('出库'))], default='in_stock', max_length=10, verbose_name=_('库存状态'))),
+                ('created_at', models.DateTimeField(auto_now_add=True, verbose_name=_('创建时间'))),
+                ('updated_at', models.DateTimeField(auto_now=True, verbose_name=_('更新时间'))),
+                ('project', models.ForeignKey(on_delete=django.db.models.deletion.PROTECT, related_name='samples', to='samples.project', verbose_name='Project')),
             ],
             options={
-                'verbose_name': '样品',
-                'verbose_name_plural': '样品',
+                'verbose_name': _('样品'),
+                'verbose_name_plural': _('样品'),
                 'ordering': ['-date', '-id'],
             },
         ),
@@ -88,18 +88,18 @@ class Migration(migrations.Migration):
             name='StockLog',
             fields=[
                 ('id', models.AutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('type', models.CharField(choices=[('in', '入库'), ('out', '出库')], max_length=5, verbose_name='类型')),
-                ('operator_name', models.CharField(blank=True, default='', max_length=50, verbose_name='操作人姓名')),
-                ('from_location', models.CharField(blank=True, default='', max_length=100, verbose_name='原位置')),
-                ('to_location', models.CharField(blank=True, default='', max_length=100, verbose_name='目标位置')),
-                ('remark', models.CharField(blank=True, default='', max_length=255, verbose_name='备注')),
-                ('created_at', models.DateTimeField(auto_now_add=True, verbose_name='操作时间')),
-                ('operator', models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.SET_NULL, related_name='stock_logs', to=settings.AUTH_USER_MODEL, verbose_name='操作人')),
-                ('sample', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='stock_logs', to='samples.sample', verbose_name='样品')),
+                ('type', models.CharField(choices=[('in', _('入库')), ('out', _('出库'))], max_length=5, verbose_name=_('类型'))),
+                ('operator_name', models.CharField(blank=True, default='', max_length=50, verbose_name=_('操作人姓名'))),
+                ('from_location', models.CharField(blank=True, default='', max_length=100, verbose_name=_('原位置'))),
+                ('to_location', models.CharField(blank=True, default='', max_length=100, verbose_name=_('目标位置'))),
+                ('remark', models.CharField(blank=True, default='', max_length=255, verbose_name=_('备注'))),
+                ('created_at', models.DateTimeField(auto_now_add=True, verbose_name=_('操作时间'))),
+                ('operator', models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.SET_NULL, related_name='stock_logs', to=settings.AUTH_USER_MODEL, verbose_name=_('操作人'))),
+                ('sample', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='stock_logs', to='samples.sample', verbose_name=_('样品'))),
             ],
             options={
-                'verbose_name': '出入库记录',
-                'verbose_name_plural': '出入库记录',
+                'verbose_name': _('出入库记录'),
+                'verbose_name_plural': _('出入库记录'),
                 'ordering': ['-created_at'],
             },
         ),

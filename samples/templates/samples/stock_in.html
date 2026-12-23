@@ -1,17 +1,18 @@
 {% extends 'samples/base.html' %}
-{% block title %}入库登记 - 实验室样品管理系统{% endblock %}
+{% load i18n %}
+{% block title %}{% translate "入库登记 - 实验室样品管理" %}{% endblock %}
 {% block content %}
 <div class="card p-4 mx-auto" style="max-width: 640px;">
-    <h4 class="mb-1">入库登记</h4>
-    <p class="text-muted small">扫描 / 输入 SN 将样品登记为在库；样品需已存在（不存在请先「新增样品」）。支持连续扫描。</p>
+    <h4 class="mb-1">{% translate "入库登记" %}</h4>
+    <p class="text-muted small">{% translate "扫描 / 输入 SN 将样品登记为在库；样品需已存在（不存在请先「新增样品」）。支持连续扫描。" %}</p>
 
     {% if result %}
     <div class="alert alert-success d-flex align-items-center">
         <div>
-            <strong>{{ result.sn }}</strong> 已入库
+            <strong>{{ result.sn }}</strong> {% translate "已入库" %}
             <div class="small">
-                项目：{{ result.sample.project.name }} · 阶段：{{ result.sample.stage }}
-                · Location：{{ result.sample.location }} · 状态：在库
+                {% translate "项目" %}：{{ result.sample.project.name }} · {% translate "阶段" %}：{{ result.sample.stage }}
+                · Location：{{ result.sample.location }} · {% translate "状态：在库" %}
             </div>
         </div>
     </div>
@@ -26,10 +27,10 @@
         <div class="mb-3">
             <label class="form-label">{{ form.location.label }}</label>
             {{ form.location }}
-            <div class="form-text">留空则沿用样品现有位置。</div>
+            <div class="form-text">{% translate "留空则沿用样品现有位置。" %}</div>
         </div>
-        <button type="submit" class="btn btn-success">入库</button>
-        <a href="{% url 'samples:sample_list' %}" class="btn btn-outline-secondary">返回台账</a>
+        <button type="submit" class="btn btn-success">{% translate "入库" %}</button>
+        <a href="{% url 'samples:sample_list' %}" class="btn btn-outline-secondary">{% translate "返回台账" %}</a>
     </form>
 </div>
 {% endblock %}

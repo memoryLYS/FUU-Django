@@ -1,7 +1,7 @@
 from django.urls import path
 
 from . import views
-
+from django.utils.translation import gettext_lazy as _
 app_name = 'samples'
 
 urlpatterns = [
@@ -30,6 +30,10 @@ urlpatterns = [
     path('users/<int:pk>/edit/', views.user_update, name='user_update'),
     path('users/<int:pk>/delete/', views.user_delete, name='user_delete'),
 
+    path('manage/projects/create/', views.project_manage_create, name='project_manage_create'),
+    path('manage/projects/<int:pk>/delete/', views.project_manage_delete, name='project_manage_delete'),
+    path('manage/locations/create/', views.location_manage_create, name='location_manage_create'),
+    path('manage/locations/<int:pk>/delete/', views.location_manage_delete, name='location_manage_delete'),
     # Excel 导入导出
     path('import/', views.excel_import, name='excel_import'),
     path('export/', views.excel_export, name='excel_export'),
