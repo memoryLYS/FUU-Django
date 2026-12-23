@@ -1,0 +1,6 @@
+{% extends 'samples/base.html' %}
+{% load i18n %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}<div class="card p-4 mx-auto" style="max-width:600px"><h4>{{ title }}</h4>
+<form method="post" novalidate>{% csrf_token %}{% for field in form %}<div class="mb-3"><label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% for error in field.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}</div>{% endfor %}
+<button class="btn btn-primary">{% translate "保存" %}</button><a href="{% url 'samples:user_list' %}" class="btn btn-outline-secondary">{% translate "返回账号管理" %}</a></form></div>{% endblock %}
