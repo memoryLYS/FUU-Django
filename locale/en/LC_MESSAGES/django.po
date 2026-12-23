@@ -1,0 +1,660 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-22 22:43+0800\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+#: .\config\settings.py:102
+msgid "简体中文"
+msgstr "Simplified Chinese"
+#: .\config\settings.py:103
+msgid "English"
+msgstr "English"
+#: .\config\validators.py:15
+msgid "密码必须包含大写字母"
+msgstr "Password must contain uppercase letters"
+#: .\config\validators.py:17
+msgid "密码必须包含小写字母"
+msgstr "Password must contain lowercase letters"
+#: .\config\validators.py:19
+msgid "密码必须包含数字"
+msgstr "Password must contain digits"
+#: .\config\validators.py:21
+msgid "密码必须包含特殊字符"
+msgstr "Password must contain special characters"
+#: .\samples\admin.py:12 .\samples\admin.py:15
+msgid "角色信息"
+msgstr "Role Information"
+#: .\samples\apps.py:6
+msgid "样品管理"
+msgstr "Sample Management"
+#: .\samples\excel_io.py:135
+msgid "未命名项目"
+msgstr "Untitled Project"
+#: .\samples\forms.py:11
+msgid "账号"
+msgstr "Account"
+#: .\samples\forms.py:12
+msgid "请输入账号"
+msgstr "Please enter account"
+#: .\samples\forms.py:16 .\samples\forms.py:44
+msgid "密码"
+msgstr "Password"
+#: .\samples\forms.py:17
+msgid "请输入密码"
+msgstr "Please enter password"
+#: .\samples\forms.py:20
+msgid "登录身份"
+msgstr "Login Identity"
+#: .\samples\forms.py:31
+msgid "账号或密码错误。"
+msgstr "Wrong account or password."
+#: .\samples\forms.py:34
+#, python-brace-format
+msgid "登录身份与账号角色不匹配（请选择「{}」）。"
+msgstr "Login identity does not match account role (please select \"{}\")."
+#: .\samples\forms.py:45
+msgid "留空则不修改密码"
+msgstr "Leave blank to keep password unchanged"
+#: .\samples\forms.py:46
+msgid "新增时必填；编辑时留空表示保持原密码。"
+msgstr "Required for creation; blank keeps original password for edit."
+#: .\samples\forms.py:54
+msgid "如：张三"
+msgstr "e.g.: Zhang San"
+#: .\samples\forms.py:65
+msgid "该账号已存在。"
+msgstr "This account already exists."
+#: .\samples\forms.py:81
+msgid "新增账号时必须填写密码。"
+msgstr "Password is required for new account."
+#: .\samples\forms.py:100
+msgid "如：A项目"
+msgstr "e.g.: Project A"
+#: .\samples\forms.py:108
+msgid "日期"
+msgstr "Date"
+#: .\samples\forms.py:110
+msgid "留空则默认当天"
+msgstr "Blank defaults to today"
+#: .\samples\forms.py:113 .\samples\forms.py:176 .\samples\models.py:46
+#: .\samples\models.py:47 .\samples\templates\samples\stock_in.html:14
+msgid "项目"
+msgstr "Project"
+#: .\samples\forms.py:113
+msgid "请选择项目"
+msgstr "Please select project"
+#: .\samples\forms.py:128
+msgid "如：AVM"
+msgstr "e.g.: AVM"
+#: .\samples\forms.py:129
+msgid "如：G2"
+msgstr "e.g.: G2"
+#: .\samples\forms.py:130
+msgid "如：A‑1"
+msgstr "e.g.: A‑1"
+#: .\samples\forms.py:146
+msgid "请选择 Location（可留空）"
+msgstr "Select Location (optional)"
+#: .\samples\forms.py:168
+msgid "SN（序列号）不能为空"
+msgstr "SN (Serial Number) cannot be empty"
+#: .\samples\forms.py:176 .\samples\forms.py:180 .\samples\forms.py:203
+#: .\samples\forms.py:213
+msgid "全部"
+msgstr "All"
+#: .\samples\forms.py:180 .\samples\templates\samples\stock_in.html:14
+msgid "阶段"
+msgstr "Stage"
+#: .\samples\forms.py:203 .\samples\migrations\0001_initial.py:76
+#: .\samples\models.py:108
+msgid "库存状态"
+msgstr "Inventory Status"
+#: .\samples\forms.py:219 .\samples\forms.py:239
+msgid "扫描 / 输入 SN"
+msgstr "Scan / Enter SN"
+#: .\samples\forms.py:222
+msgid "扫描 SN 后按回车，或手动输入"
+msgstr "Scan SN then Enter, or type manually"
+#: .\samples\forms.py:227
+msgid "入库位置"
+msgstr "Stock‑in Location"
+#: .\samples\forms.py:234
+msgid "沿用样品现有位置"
+msgstr "Use sample's existing location"
+#: .\samples\forms.py:242
+msgid "扫描 SN 后按回车，弹出样品信息"
+msgstr "Scan SN + Enter to show sample info"
+#: .\samples\forms.py:251
+msgid "选择 Excel 文件 (.xlsx)"
+msgstr "Select Excel file (.xlsx)"
+#: .\samples\forms.py:255
+msgid "已存在的 SN 自动更新（upsert）"
+msgstr "Auto‑update existing SN (upsert)"
+#: .\samples\forms.py:263
+msgid "请输入 Location 名称"
+msgstr "Enter Location name"
+#: .\samples\forms.py:268
+msgid "Location 名称不能为空。"
+msgstr "Location name cannot be empty."
+#: .\samples\management\commands\import_samples.py:5
+msgid "从 Excel 文件导入实验室样品数据（以 SN 为主键，支持 upsert）"
+msgstr "Import lab samples from Excel (SN as primary key, upsert supported)"
+#: .\samples\management\commands\import_samples.py:10
+msgid "已存在的 SN 跳过，不更新"
+msgstr "Skip existing SN, no update"
+#: .\samples\management\commands\import_samples.py:28 .\samples\views.py:408
+msgid "未解析到有效数据行，请检查表头与首行数据。"
+msgstr "No valid rows parsed, check header and first row."
+#: .\samples\management\commands\import_samples.py:33
+#, python-brace-format
+msgid "导入完成：共 {} 行，新增 {}，更新 {}，跳过 {}，失败 {}"
+msgstr "Import done: total {} rows, new {}, updated {}, skipped {}, failed {}"
+#: .\samples\migrations\0001_initial.py:40
+#: .\samples\migrations\0001_initial.py:41 .\samples\models.py:27
+#: .\samples\models.py:28
+msgid "系统用户"
+msgstr "System User"
+#: .\samples\migrations\0001_initial.py:76 .\samples\models.py:85
+msgid "在库"
+msgstr "In Stock"
+#: .\samples\migrations\0001_initial.py:76
+#: .\samples\migrations\0001_initial.py:91 .\samples\models.py:86
+#: .\samples\models.py:135 .\samples\templates\samples\sample_list.html:10
+msgid "出库"
+msgstr "Stock‑out"
+#: .\samples\migrations\0001_initial.py:77
+#: .\samples\migrations\0002_location.py:24 .\samples\models.py:42
+#: .\samples\models.py:56 .\samples\models.py:110
+msgid "创建时间"
+msgstr "Created At"
+#: .\samples\migrations\0001_initial.py:78 .\samples\models.py:111
+msgid "更新时间"
+msgstr "Updated At"
+#: .\samples\migrations\0001_initial.py:82
+#: .\samples\migrations\0001_initial.py:83
+#: .\samples\migrations\0001_initial.py:98 .\samples\models.py:115
+#: .\samples\models.py:116 .\samples\models.py:139
+msgid "样品"
+msgstr "Sample"
+#: .\samples\migrations\0001_initial.py:91 .\samples\models.py:134
+#: .\samples\templates\samples\sample_list.html:9
+#: .\samples\templates\samples\stock_in.html:32
+msgid "入库"
+msgstr "Stock‑in"
+#: .\samples\migrations\0001_initial.py:91 .\samples\models.py:142
+msgid "类型"
+msgstr "Type"
+#: .\samples\migrations\0001_initial.py:92 .\samples\models.py:147
+msgid "操作人姓名"
+msgstr "Operator Name"
+#: .\samples\migrations\0001_initial.py:93 .\samples\models.py:148
+msgid "原位置"
+msgstr "Original Location"
+#: .\samples\migrations\0001_initial.py:94 .\samples\models.py:149
+msgid "目标位置"
+msgstr "Target Location"
+#: .\samples\migrations\0001_initial.py:95
+msgid "备注"
+msgstr "Remarks"
+#: .\samples\migrations\0001_initial.py:96 .\samples\models.py:151
+msgid "操作时间"
+msgstr "Operated At"
+#: .\samples\migrations\0001_initial.py:97 .\samples\models.py:144
+msgid "操作人"
+msgstr "Operator"
+#: .\samples\migrations\0001_initial.py:101
+#: .\samples\migrations\0001_initial.py:102 .\samples\models.py:155
+#: .\samples\models.py:156
+msgid "出入库记录"
+msgstr "Stock Logs"
+#: .\samples\migrations\0002_location.py:23 .\samples\models.py:55
+msgid "Location 名称"
+msgstr "Location Name"
+#: .\samples\models.py:17 .\samples\templates\samples\base.html:39
+msgid "管理员"
+msgstr "Admin"
+#: .\samples\models.py:18 .\samples\templates\samples\base.html:40
+msgid "个人"
+msgstr "Personal"
+#: .\samples\models.py:21
+msgid "角色"
+msgstr "Role"
+#: .\samples\models.py:24
+msgid "姓名"
+msgstr "Name"
+#: .\samples\models.py:40 .\samples\templates\samples\user_list.html:11
+#: .\samples\templates\samples\user_list.html:91
+msgid "项目名称"
+msgstr "Project Name"
+#: .\samples\models.py:41
+msgid "项目描述"
+msgstr "Project Description"
+#: .\samples\models.py:150
+msgid "操作说明"
+msgstr "Operation Note"
+#: .\samples\templates\samples\base.html:8
+#: .\samples\templates\samples\base.html:22
+#: .\samples\templates\samples\login.html:8
+#: .\samples\templates\samples\sample_form.html:5
+#: .\samples\templates\samples\user_form.html:3
+msgid "实验室样品管理"
+msgstr "Lab Sample Management"
+#: .\samples\templates\samples\base.html:28
+msgid "看板"
+msgstr "Dashboard"
+#: .\samples\templates\samples\base.html:29
+#: .\samples\templates\samples\sample_list.html:7 .\samples\views.py:467
+msgid "样品台账"
+msgstr "Sample Ledger"
+#: .\samples\templates\samples\base.html:30
+#: .\samples\templates\samples\stock_in.html:6 .\samples\views.py:221
+msgid "入库登记"
+msgstr "Stock‑in Registration"
+#: .\samples\templates\samples\base.html:31
+#: .\samples\templates\samples\stock_out.html:6 .\samples\views.py:257
+msgid "出库登记"
+msgstr "Stock‑out Registration"
+#: .\samples\templates\samples\base.html:32
+#: .\samples\templates\samples\stock_logs.html:7
+msgid "出入库流水"
+msgstr "Stock Transaction Logs"
+#: .\samples\templates\samples\base.html:34
+msgid "账号管理"
+msgstr "Account Management"
+#: .\samples\templates\samples\base.html:44
+msgid "退出登录"
+msgstr "Logout"
+#: .\samples\templates\samples\base.html:64
+msgid "实验室样品管理系统"
+msgstr "Lab Sample Management System"
+#: .\samples\templates\samples\dashboard.html:3
+msgid "看板 - 实验室样品管理"
+msgstr "Dashboard - Lab Sample Management"
+#: .\samples\templates\samples\dashboard.html:15
+msgid "样品总数"
+msgstr "Total Samples"
+#: .\samples\templates\samples\dashboard.html:21
+msgid "在库样品（入库）"
+msgstr "In‑Stock Samples"
+#: .\samples\templates\samples\dashboard.html:27
+msgid "出库样品"
+msgstr "Stocked‑out Samples"
+#: .\samples\templates\samples\dashboard.html:36
+msgid "按阶段分布"
+msgstr "Distribution by Stage"
+#: .\samples\templates\samples\dashboard.html:48
+#: .\samples\templates\samples\dashboard.html:68
+#: .\samples\templates\samples\dashboard.html:88
+#: .\samples\templates\samples\dashboard.html:113
+msgid "暂无数据"
+msgstr "No data available"
+#: .\samples\templates\samples\dashboard.html:56
+msgid "按项目分布"
+msgstr "Distribution by Project"
+#: .\samples\templates\samples\dashboard.html:76
+msgid "按存放位置分布"
+msgstr "Distribution by Location"
+#: .\samples\templates\samples\dashboard.html:98
+msgid "最近录入的样品"
+msgstr "Recently Added Samples"
+#: .\samples\templates\samples\dashboard.html:99
+msgid "查看全部"
+msgstr "View All"
+#: .\samples\templates\samples\dashboard.html:113
+msgid "从Excel导入"
+msgstr "Import from Excel"
+#: .\samples\templates\samples\dashboard.html:113
+msgid "或"
+msgstr "or"
+#: .\samples\templates\samples\dashboard.html:113
+msgid "手动新增"
+msgstr "Manual Add"
+#: .\samples\templates\samples\dictionary_form.html:6
+#: .\samples\templates\samples\sample_form.html:24
+#: .\samples\templates\samples\user_form.html:23
+msgid "保存"
+msgstr "Save"
+#: .\samples\templates\samples\dictionary_form.html:6
+msgid "返回账号管理"
+msgstr "Back to Account Management"
+#: .\samples\templates\samples\excel_import.html:3
+msgid "Excel 导入 - 实验室样品管理"
+msgstr "Excel Import - Lab Sample Management"
+#: .\samples\templates\samples\excel_import.html:6
+msgid "从Excel导入样品"
+msgstr "Import Samples from Excel"
+#: .\samples\templates\samples\excel_import.html:9
+msgid "为主键：勾选「自动更新」时，已存在的 SN 会更新该行记录，否则跳过"
+msgstr "as primary key: check Auto‑Update to overwrite existing SN, else skip"
+#: .\samples\templates\samples\excel_import.html:13
+msgid "本次导入：新增"
+msgstr "Import: New"
+#: .\samples\templates\samples\excel_import.html:13
+msgid "更新"
+msgstr "Updated"
+#: .\samples\templates\samples\excel_import.html:13
+msgid "跳过"
+msgstr "Skipped"
+#: .\samples\templates\samples\excel_import.html:13
+msgid "失败"
+msgstr "Failed"
+#: .\samples\templates\samples\excel_import.html:27
+msgid "开始导入"
+msgstr "Start Import"
+#: .\samples\templates\samples\excel_import.html:28
+#: .\samples\templates\samples\sample_form.html:25
+#: .\samples\templates\samples\user_form.html:24
+msgid "返回"
+msgstr "Back"
+#: .\samples\templates\samples\login.html:3
+msgid "登录 - 实验室样品管理"
+msgstr "Login - Lab Sample Management"
+#: .\samples\templates\samples\login.html:24
+msgid "管理员：选择「管理员」身份登录，可管理账号与全部样品。"
+msgstr "Admin: login as Admin to manage accounts and all samples."
+#: .\samples\templates\samples\login.html:25
+msgid "个人：选择「个人」身份登录，仅可操作和管理样品。"
+msgstr "Personal: login as Personal, manage samples only."
+#: .\samples\templates\samples\sample_list.html:3
+msgid "样品台账 - 实验室样品管理"
+msgstr "Sample Ledger - Lab Sample Management"
+#: .\samples\templates\samples\sample_list.html:7
+#: .\samples\templates\samples\sample_list.html:90
+msgid "条"
+msgstr "items"
+#: .\samples\templates\samples\sample_list.html:11 .\samples\views.py:156
+msgid "新增样品"
+msgstr "Add Sample"
+#: .\samples\templates\samples\sample_list.html:12
+msgid "导出(按筛选)"
+msgstr "Export (Filtered)"
+#: .\samples\templates\samples\sample_list.html:13
+msgid "导入"
+msgstr "Import"
+#: .\samples\templates\samples\sample_list.html:22
+msgid "颜色填充列 = 精确查询"
+msgstr "Colored column = exact match"
+#: .\samples\templates\samples\sample_list.html:23
+msgid "无色列 = 模糊查询"
+msgstr "Plain column = fuzzy match"
+#: .\samples\templates\samples\sample_list.html:38
+msgid "查询"
+msgstr "Query"
+#: .\samples\templates\samples\sample_list.html:39
+msgid "重置"
+msgstr "Reset"
+#: .\samples\templates\samples\sample_list.html:63
+#: .\samples\templates\samples\user_list.html:64
+msgid "编辑"
+msgstr "Edit"
+#: .\samples\templates\samples\sample_list.html:67
+#, python-brace-format
+msgid "确定删除样品 {sn} 吗？"
+msgstr "Confirm delete sample {sn}?"
+#: .\samples\templates\samples\sample_list.html:71
+#: .\samples\templates\samples\user_list.html:17
+#: .\samples\templates\samples\user_list.html:36
+#: .\samples\templates\samples\user_list.html:68
+#: .\samples\templates\samples\user_list.html:99
+#: .\samples\templates\samples\user_list.html:118
+msgid "删除"
+msgstr "Delete"
+#: .\samples\templates\samples\sample_list.html:76
+msgid "暂无样品数据，点击「新增样品」或「导入 Excel」添加。"
+msgstr "No samples. Click Add Sample or Import Excel."
+#: .\samples\templates\samples\sample_list.html:88
+msgid "每页显示"
+msgstr "Per page"
+#: .\samples\templates\samples\sample_list.html:93
+msgid "共"
+msgstr "Total"
+#: .\samples\templates\samples\sample_list.html:93
+msgid "条 · 第"
+msgstr "items · Page"
+#: .\samples\templates\samples\sample_list.html:93
+msgid "页"
+msgstr ""
+#: .\samples\templates\samples\sample_list.html:100
+msgid "上一页"
+msgstr "Prev"
+#: .\samples\templates\samples\sample_list.html:104
+msgid "下一页"
+msgstr "Next"
+#: .\samples\templates\samples\stock_in.html:3
+msgid "入库登记 - 实验室样品管理"
+msgstr "Stock‑in Registration - Lab Sample Management"
+#: .\samples\templates\samples\stock_in.html:7
+msgid ""
+"扫描 / 输入 SN 将样品登记为在库；样品需已存在（不存在请先「新增样品」）。支持"
+"连续扫描。"
+msgstr "Scan/enter SN to mark sample in‑stock. Sample must exist. Supports continuous scan."
+#: .\samples\templates\samples\stock_in.html:12
+msgid "已入库"
+msgstr "Stocked‑in"
+#: .\samples\templates\samples\stock_in.html:15
+msgid "状态：在库"
+msgstr "Status: In Stock"
+#: .\samples\templates\samples\stock_in.html:30
+msgid "留空则沿用样品现有位置。"
+msgstr "Blank uses sample's existing location."
+#: .\samples\templates\samples\stock_in.html:33
+#: .\samples\templates\samples\stock_logs.html:8
+msgid "返回台账"
+msgstr "Back to Ledger"
+#: .\samples\templates\samples\stock_logs.html:3
+msgid "出入库流水 - 实验室样品管理"
+msgstr "Stock Transaction Logs - Lab Sample Management"
+#: .\samples\templates\samples\stock_logs.html:27
+msgid "暂无出入库记录"
+msgstr "No stock records"
+#: .\samples\templates\samples\stock_out.html:3
+msgid "出库登记 - 实验室样品管理"
+msgstr "Stock‑out Registration - Lab Sample Management"
+#: .\samples\templates\samples\stock_out.html:7
+msgid ""
+"扫描 SN 后回车，自动弹出该样品的全部信息，选择出库后的 Location 位置并确认即"
+"可完成出库并更新数据库。"
+msgstr "Scan SN+Enter, select target location, confirm to stock‑out and update DB."
+#: .\samples\templates\samples\stock_out.html:13
+msgid "查询 / 出库"
+msgstr "Query / Stock‑out"
+#: .\samples\templates\samples\stock_out.html:26
+msgid "样品信息 —— SN"
+msgstr "Sample Info — SN"
+#: .\samples\templates\samples\stock_out.html:45
+msgid "出库后 Location（必选）"
+msgstr "Target Location (required)"
+#: .\samples\templates\samples\stock_out.html:47
+msgid "请选择位置"
+msgstr "Select location"
+#: .\samples\templates\samples\stock_out.html:55
+msgid "取消"
+msgstr "Cancel"
+#: .\samples\templates\samples\stock_out.html:56
+msgid "确认出库"
+msgstr "Confirm Stock‑out"
+#: .\samples\templates\samples\user_list.html:3
+msgid "账号管理 - 实验室样品管理"
+msgstr "Account Management - Lab Sample Management"
+#: .\samples\templates\samples\user_list.html:7
+#: .\samples\templates\samples\user_list.html:87
+msgid "项目管理"
+msgstr "Project Management"
+#: .\samples\templates\samples\user_list.html:8
+#: .\samples\templates\samples\user_list.html:88
+msgid "添加项目"
+msgstr "Add Project"
+#: .\samples\templates\samples\user_list.html:11
+#: .\samples\templates\samples\user_list.html:91
+msgid "描述"
+msgstr "Description"
+#: .\samples\templates\samples\user_list.html:11
+#: .\samples\templates\samples\user_list.html:28
+#: .\samples\templates\samples\user_list.html:110
+msgid "操作"
+msgstr "Action"
+#: .\samples\templates\samples\user_list.html:16
+#: .\samples\templates\samples\user_list.html:96
+msgid "确定删除这个项目吗？已被样品使用的项目无法删除。"
+msgstr "Delete this project? Used projects cannot be deleted."
+#: .\samples\templates\samples\user_list.html:18
+#: .\samples\templates\samples\user_list.html:100
+msgid "暂无项目，请点击添加项目"
+msgstr "No projects, click Add Project"
+#: .\samples\templates\samples\user_list.html:24
+#: .\samples\templates\samples\user_list.html:106
+msgid "管理"
+msgstr "Manage"
+#: .\samples\templates\samples\user_list.html:25
+#: .\samples\templates\samples\user_list.html:107
+msgid "添加"
+msgstr "Add"
+#: .\samples\templates\samples\user_list.html:28
+#: .\samples\templates\samples\user_list.html:110
+msgid "名称"
+msgstr "Name"
+#: .\samples\templates\samples\user_list.html:33
+#: .\samples\templates\samples\user_list.html:115
+msgid "确定删除这个 Location 吗？已被使用的位置无法删除。"
+msgstr "Delete this Location? Used locations cannot be deleted."
+#: .\samples\templates\samples\user_list.html:37
+#: .\samples\templates\samples\user_list.html:119
+msgid "暂无"
+msgstr "None"
+#: .\samples\templates\samples\user_list.html:37
+#: .\samples\templates\samples\user_list.html:119
+msgid "请点击添加"
+msgstr "Click Add"
+#: .\samples\templates\samples\user_list.html:46
+msgid "账号管理（管理员）"
+msgstr "Account Management (Admin)"
+#: .\samples\templates\samples\user_list.html:47 .\samples\views.py:304
+msgid "新增账号"
+msgstr "Add Account"
+#: .\samples\templates\samples\user_list.html:60
+msgid "启用"
+msgstr "Enable"
+#: .\samples\templates\samples\user_list.html:60
+msgid "停用"
+msgstr "Disable"
+#: .\samples\templates\samples\user_list.html:71
+msgid "超级管理员"
+msgstr "Super Admin"
+#: .\samples\templates\samples\user_list.html:76
+msgid "暂无账号"
+msgstr "No accounts"
+#: .\samples\views.py:27
+msgid "该功能仅管理员可用。"
+msgstr "Admin‑only feature."
+#: .\samples\views.py:150
+msgid "新增样品并入库"
+msgstr "Add & Stock‑in Sample"
+#: .\samples\views.py:152
+msgid "样品已新增并入库存档。"
+msgstr "Sample created and stocked‑in."
+#: .\samples\views.py:166
+msgid "样品已更新。"
+msgstr "Sample updated."
+#: .\samples\views.py:171
+msgid "编辑样品"
+msgstr "Edit Sample"
+#: .\samples\views.py:180
+#, python-brace-format
+msgid "样品「{}」已删除。"
+msgstr "Sample \"{}\" deleted."
+#: .\samples\views.py:190
+msgid "项目已新增。"
+msgstr "Project created."
+#: .\samples\views.py:194 .\samples\views.py:348
+msgid "新增项目"
+msgstr "New Project"
+#: .\samples\views.py:207
+#, python-brace-format
+msgid "未找到 SN「{}」对应的样品，请先在「新增样品」中登记。"
+msgstr "SN \"{}\" not found. Please create sample first."
+#: .\samples\views.py:224
+#, python-brace-format
+msgid "SN「{}」已入库。"
+msgstr "SN \"{}\" stocked‑in."
+#: .\samples\views.py:242
+msgid "样品不存在或已被删除，请重新扫描。"
+msgstr "Sample missing or deleted, rescan."
+#: .\samples\views.py:245
+msgid "请选择管理员维护的有效 Location。"
+msgstr "Select valid admin‑maintained Location."
+#: .\samples\views.py:259
+#, python-brace-format
+msgid "SN「{}」已出库，位置更新为「{}」。"
+msgstr "SN \"{}\" stocked‑out, location updated to \"{}\"."
+#: .\samples\views.py:268
+#, python-brace-format
+msgid "未找到 SN「{}」对应的样品。"
+msgstr "Sample for SN \"{}\" not found."
+#: .\samples\views.py:300
+msgid "账号已创建。"
+msgstr "Account created."
+#: .\samples\views.py:311
+msgid "超级管理员账号不可在此编辑。"
+msgstr "Super Admin cannot be edited here."
+#: .\samples\views.py:317
+msgid "账号已更新。"
+msgstr "Account updated."
+#: .\samples\views.py:321
+msgid "编辑账号"
+msgstr "Edit Account"
+#: .\samples\views.py:329
+msgid "不能删除当前登录账号。"
+msgstr "Cannot delete current login account."
+#: .\samples\views.py:332
+msgid "超级管理员账号不可删除。"
+msgstr "Super Admin cannot be deleted."
+#: .\samples\views.py:336
+#, python-brace-format
+msgid "账号「{}」已删除。"
+msgstr "Account \"{}\" deleted."
+#: .\samples\views.py:346
+msgid "项目已添加。"
+msgstr "Project added."
+#: .\samples\views.py:356
+msgid "项目已有样品引用，不能删除。请先处理相关样品。"
+msgstr "Project referenced by samples, cannot delete. Remove references first."
+#: .\samples\views.py:359
+msgid "项目已删除。"
+msgstr "Project deleted."
+#: .\samples\views.py:368
+msgid "Location 已添加。"
+msgstr "Location added."
+#: .\samples\views.py:370
+msgid "新增 Location"
+msgstr "New Location"
+#: .\samples\views.py:379
+msgid "该 Location 已被样品或出入库流水引用，不能删除。"
+msgstr "Location referenced by samples/logs, cannot delete."
+#: .\samples\views.py:382
+msgid "Location 已删除。"
+msgstr "Location deleted."
+#: .\samples\views.py:395 .\samples\views.py:428
+msgid "服务器未安装 openpyxl。"
+msgstr "openpyxl is not installed on server."
+#: .\samples\views.py:402
+#, python-brace-format
+msgid "无法解析 Excel 文件：{}"
+msgstr "Failed parsing Excel file: {}"
+#: .\samples\views.py:411
+#, python-brace-format
+msgid "导入完成：{} 行，新增 {}，更新 {}，跳过 {}，失败 {}"
+msgstr "Import done: {} rows, new {}, updated {}, skipped {}, failed {}"
