@@ -252,7 +252,7 @@ msgstr "Operation Note"
 #: .\samples\templates\samples\sample_form.html:5
 #: .\samples\templates\samples\user_form.html:3
 msgid "实验室样品管理"
-msgstr "Lab Sample Management"
+msgstr "Rel Sample Management"
 #: .\samples\templates\samples\base.html:28
 msgid "看板"
 msgstr "Dashboard"
@@ -271,7 +271,7 @@ msgstr "Stock‑out Registration"
 #: .\samples\templates\samples\base.html:32
 #: .\samples\templates\samples\stock_logs.html:7
 msgid "出入库流水"
-msgstr "Stock Transaction Logs"
+msgstr "Stock Record"
 #: .\samples\templates\samples\base.html:34
 msgid "账号管理"
 msgstr "Account Management"

@@ -15,8 +15,12 @@
             <tbody>
                 {% for log in page_obj %}
                 <tr>
-                    <td><strong>{{ log.sample.sn }}</strong></td>
-                    <td><span class="badge {% if log.type == 'in' %}bg-success{% else %}bg-warning text-dark{% endif %}">{{ log.get_type_display }}</span></td>
+                    <td><strong>{{ log.sn_display }}</strong></td>
+                    <td>
+                         <span class="badge {% if log.type == 'in' %}bg-success{% elif log.type == 'out' %}bg-warning text-dark{% else %}bg-danger{% endif %}">
+                            {{ log.get_type_display }}
+                         </span>
+                    </td>
                     <td>{{ log.operator_name }}</td>
                     <td>{{ log.from_location|default:"-" }}</td>
                     <td>{{ log.to_location|default:"-" }}</td>

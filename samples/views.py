@@ -144,7 +144,9 @@ def sample_create(request):
         if form.is_valid():
             sample = form.save()
             StockLog.objects.create(
-                sample=sample, type=StockLog.TYPE_IN,
+                sample=sample,
+                sample_sn=sample.sn,
+                type=StockLog.TYPE_IN,
                 operator=request.user,
                 operator_name=request.user.display_name or request.user.username,
                 to_location=sample.location, remark=_('新增样品并入库'),
@@ -176,6 +178,16 @@ def sample_update(request, pk):
 def sample_delete(request, pk):
     sample = get_object_or_404(Sample, pk=pk)
     sn = sample.sn
+    StockLog.objects.create(
+        sample=sample,
+        sample_sn=sn,
+        type=StockLog.TYPE_DELETE,
+        operator=request.user,
+        operator_name=request.user.display_name or request.user.username,
+        from_location=sample.location,
+        to_location='',
+        remark=str(_('删除样品（原状态：{}').format(sample.stage_label())),
+    )
     sample.delete()
     messages.success(request, _('样品「{}」已删除。').format(sn))
     return redirect('samples:sample_list')
@@ -214,7 +226,9 @@ def stock_in(request):
                     sample.operator = request.user.display_name or request.user.username
                     sample.save()
                     StockLog.objects.create(
-                        sample=sample, type=StockLog.TYPE_IN,
+                        sample=sample,
+                        sample_sn=sample.sn,
+                        type=StockLog.TYPE_IN,
                         operator=request.user,
                         operator_name=request.user.display_name or request.user.username,
                         from_location=old_location, to_location=new_location,
@@ -250,7 +264,9 @@ def stock_out(request):
         sample.operator = request.user.display_name or request.user.username
         sample.save()
         StockLog.objects.create(
-            sample=sample, type=StockLog.TYPE_OUT,
+            sample=sample,
+            sample_sn=sample.sn,
+            type=StockLog.TYPE_OUT,
             operator=request.user,
             operator_name=request.user.display_name or request.user.username,
             from_location=old_location, to_location=new_location,
@@ -464,14 +480,14 @@ def excel_export(request):
 
     wb = openpyxl.Workbook()
     ws = wb.active
-    ws.title = _('样品台账')
+    ws.title = str(_('样品台账'))
     ws.append(headers)
     for s in qs:
         ws.append([
             s.project.name, s.stage, s.sku, s.cfg, s.dut, s.sn, s.location,
             s.source, s.operator,
             s.date.strftime('%Y-%m-%d') if s.date else '',
-            s.remark, status_labels.get(s.status, s.status),
+            s.remark, str(status_labels.get(s.status, s.status)),
         ])
 
     header_font = Font(bold=True, color='FFFFFF')

@@ -130,16 +130,19 @@ class StockLog(models.Model):
 
     TYPE_IN = 'in'      # 入库
     TYPE_OUT = 'out'    # 出库
+    TYPE_DELETE = 'delete' #删除
     TYPE_CHOICES = [
         (TYPE_IN, _('入库')),
         (TYPE_OUT, _('出库')),
+        (TYPE_DELETE, _('删除')),
     ]
 
     sample = models.ForeignKey(
-        Sample, verbose_name=_('样品'), on_delete=models.CASCADE,
-        related_name='stock_logs',
+        Sample, verbose_name=_('样品'), on_delete=models.SET_NULL,
+        null=True, blank=True,related_name='stock_logs',
     )
-    type = models.CharField(_('类型'), max_length=5, choices=TYPE_CHOICES)
+    sample_sn = models.CharField(_('SN快照'), max_length=100,blank=True,default='')
+    type = models.CharField(_('类型'), max_length=10, choices=TYPE_CHOICES)
     operator = models.ForeignKey(
         User, verbose_name=_('操作人'), on_delete=models.SET_NULL,
         null=True, blank=True, related_name='stock_logs',
@@ -155,7 +158,14 @@ class StockLog(models.Model):
         verbose_name = _('出入库记录')
         verbose_name_plural = _('出入库记录')
 
+    @property
+    def sn_display(self):
+        if self.sample:
+            return self.sample.sn
+        return self.sample_sn or '-'
+
     def __str__(self):
-        return '{} {} {}'.format(self.sample.sn,
-                                 dict(self.TYPE_CHOICES).get(self.type, self.type),
-                                 self.created_at.strftime('%Y-%m-%d %H:%M'))
+        return '{} {} {}'.format(
+            self.sn_display,
+            dict(self.TYPE_CHOICES).get(self.type, self.type),
+            self.created_at.strftime('%Y-%m-%d %H:%M'))
